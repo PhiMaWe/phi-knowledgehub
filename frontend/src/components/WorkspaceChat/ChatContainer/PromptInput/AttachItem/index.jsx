@@ -6,9 +6,12 @@ import { useParams } from "react-router-dom";
 import Workspace from "@/models/workspace";
 import {
   ATTACHMENTS_PROCESSED_EVENT,
+  PARSED_FILES_UPDATED_EVENT,
   REMOVE_ATTACHMENT_EVENT,
 } from "../../DnDWrapper";
 import { useTheme } from "@/hooks/useTheme";
+import useUser from "@/hooks/useUser";
+import { PERMISSIONS, userCan } from "@/utils/permissions";
 import ParsedFilesMenu from "./ParsedFilesMenu";
 
 /**
@@ -20,6 +23,7 @@ export default function AttachItem({
   workspaceThreadSlug = null,
 }) {
   const { t } = useTranslation();
+  const { user } = useUser();
   const { theme } = useTheme();
   const params = useParams();
   const slug = workspaceSlug || params.slug;
@@ -56,6 +60,7 @@ export default function AttachItem({
    */
   async function handleRemoveAttachment(e) {
     const { document } = e.detail;
+    if (!document?.id) return;
     await Workspace.deleteParsedFiles(slug, [document.id]);
     fetchFiles();
   }
@@ -74,15 +79,19 @@ export default function AttachItem({
   useEffect(() => {
     fetchFiles();
     window.addEventListener(ATTACHMENTS_PROCESSED_EVENT, fetchFiles);
+    window.addEventListener(PARSED_FILES_UPDATED_EVENT, fetchFiles);
     window.addEventListener(REMOVE_ATTACHMENT_EVENT, handleRemoveAttachment);
     return () => {
       window.removeEventListener(ATTACHMENTS_PROCESSED_EVENT, fetchFiles);
+      window.removeEventListener(PARSED_FILES_UPDATED_EVENT, fetchFiles);
       window.removeEventListener(
         REMOVE_ATTACHMENT_EVENT,
         handleRemoveAttachment
       );
     };
   }, [slug, threadSlug]);
+
+  if (!userCan(user, PERMISSIONS.documentsAttach)) return null;
 
   return (
     <>

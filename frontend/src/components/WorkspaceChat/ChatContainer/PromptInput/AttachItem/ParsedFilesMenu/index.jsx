@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { PERMISSIONS, userCan } from "@/utils/permissions";
 import { X, CircleNotch, Warning } from "@phosphor-icons/react";
 import Workspace from "@/models/workspace";
 import { nFormatter } from "@/utils/numbers";
@@ -20,7 +21,7 @@ export default function ParsedFilesMenu({
   threadSlug = null,
 }) {
   const { user } = useUser();
-  const canEmbed = !user || user.role !== "default";
+  const canEmbed = userCan(user, PERMISSIONS.documentsManage);
   const initialContextWindowLimitExceeded =
     contextWindow &&
     currentTokens >= contextWindow * Workspace.maxContextWindowLimit;
@@ -71,11 +72,12 @@ export default function ParsedFilesMenu({
     setEmbedProgress(1);
     try {
       let completed = 0;
-      await Promise.all(
+      const results = await Promise.all(
         files.map((file) =>
-          Workspace.embedParsedFile(workspaceSlug, file.id).then(() => {
+          Workspace.embedParsedFile(workspaceSlug, file.id).then((result) => {
             completed++;
             setEmbedProgress(completed + 1);
+            return result;
           })
         )
       );
@@ -89,9 +91,12 @@ export default function ParsedFilesMenu({
         currentContextTokenCount >=
           contextWindow * Workspace.maxContextWindowLimit
       );
+      const allEmbedded = results.every(({ response }) => response.ok);
       showToast(
-        `${files.length} ${pluralize("file", files.length)} embedded successfully`,
-        "success"
+        allEmbedded
+          ? `${files.length} ${pluralize("file", files.length)} embedded successfully`
+          : "Failed to embed files",
+        allEmbedded ? "success" : "error"
       );
       tooltipRef?.current?.close();
     } catch (error) {

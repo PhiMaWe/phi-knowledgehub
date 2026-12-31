@@ -121,6 +121,7 @@ class EphemeralAgentHandler extends AgentHandler {
       const agentHistory = [];
       rawHistory.forEach((chatLog) => {
         const response = safeJsonParse(chatLog.response, {});
+        if (!response?.text) return;
         const attachments = chatHistoryAttachments(response);
         agentHistory.push(
           {
@@ -267,6 +268,24 @@ class EphemeralAgentHandler extends AgentHandler {
     // the agent stops responding. Routing re-resolves per turn, so this always
     // points at the router for the current route.
     this._modelRouter = router;
+  }
+
+  /**
+   * Expand multi-stage parent plugins (whose `.plugin` is an array of child
+   * plugins, such as `sql-agent`) into `${parent}#${child}` identifiers so
+   * `#attachPlugins` and `AIbitat` can attach and expose every child tool.
+   * Mirrors the expansion performed by `agentSkillsFromSystemSettings()`.
+   * @param {string[]} toolOverrides
+   * @returns {string[]}
+   */
+  #expandToolOverrides(toolOverrides = []) {
+    const expanded = toolOverrides.flatMap((name) => {
+      if (!AgentPlugins.hasOwnProperty(name)) return [name];
+      const { name: parent, plugin } = AgentPlugins[name];
+      if (!Array.isArray(plugin)) return [name];
+      return plugin.map((child) => `${parent}#${child.name}`);
+    });
+    return [...new Set(expanded)];
   }
 
   async #attachPlugins(args) {
@@ -534,13 +553,14 @@ class EphemeralAgentHandler extends AgentHandler {
   ) {
     this.aibitat = new AIbitat({
       provider: this.provider ?? "openai",
-      model: this.model ?? "gpt-4.1-nano",
+      model: this.model ?? "gpt-5.6-luna",
       temperature: this.#workspace?.openAiTemp,
-      chats: await this.#chatHistory(20),
+      chats: await this.#chatHistory(this.#workspace?.openAiHistory ?? 20),
       handlerProps: {
         invocation: {
           workspace: this.#workspace,
           workspace_id: this.#workspace?.id ?? null,
+          user_id: this.#userId || null,
         },
         log: this.log,
         routingMetadata: this.routingMetadata || null,
@@ -596,9 +616,10 @@ class EphemeralAgentHandler extends AgentHandler {
 
     // Override tools if specified (e.g., for scheduled jobs with per-job tool selection)
     if (args.toolOverrides) {
-      this.#funcsToLoad = args.toolOverrides;
+      const expandedTools = this.#expandToolOverrides(args.toolOverrides);
+      this.#funcsToLoad = expandedTools;
       const agentDef = this.aibitat.agents.get("@agent");
-      if (agentDef) agentDef.functions = args.toolOverrides;
+      if (agentDef) agentDef.functions = [...expandedTools];
     }
 
     // Attach all required plugins for functions to operate.
@@ -707,6 +728,8 @@ class EphemeralEventListener extends EventEmitter {
       // live card event is not a text response and is ignored here.
       if (["imageGenerationCard", "imageGenerationPending"].includes(msg.type))
         continue;
+      // Slide previews are live-only thumbnails for the chat UI.
+      if (msg.type === "pptxSlidePreview") continue;
 
       if (msg.type === "reportStreamEvent") {
         const inner = msg.content;
@@ -776,6 +799,8 @@ class EphemeralEventListener extends EventEmitter {
       // live card event has nothing to stream.
       if (["imageGenerationCard", "imageGenerationPending"].includes(data.type))
         return;
+      // Slide previews are live-only thumbnails for the chat UI.
+      if (data.type === "pptxSlidePreview") return;
 
       if (data.type === "reportStreamEvent") {
         const inner = data.content;

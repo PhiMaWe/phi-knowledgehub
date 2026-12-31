@@ -80,6 +80,7 @@ const TRANSLATIONS = {
     title: "Instance Settings",
     invites: "Invites",
     users: "Users",
+    roles: "Roles",
     workspaces: "Workspaces",
     "workspace-chats": "Workspace Chats",
     customization: "Customization",
@@ -118,6 +119,178 @@ const TRANSLATIONS = {
     channels: "Channels",
     "available-channels": {
       telegram: "Telegram",
+    },
+  },
+  roles: {
+    title: "Roles",
+    description:
+      "Every user has one role. The built-in roles cannot be changed. A custom role can chat in the workspaces its users are added to, plus the permissions you pick. Only administrators can manage roles. Deleting a custom role moves its users back to the default role.",
+    "new-role": "New role",
+    table: {
+      role: "Role",
+      permissions: "Permissions",
+      users: "Users",
+    },
+    "built-in": "Built-in",
+    "chat-only": "Chat only.",
+    edit: "Edit",
+    delete: "Delete",
+    "delete-confirm": "Are you sure you want to delete the role {{role}}?",
+    "delete-users-note":
+      "Users with this role: {{count}}. They will become default users.",
+    "delete-irreversible": "This action is irreversible.",
+    deleted: "Role deleted.",
+    builtin: {
+      admin: {
+        label: "Administrator",
+        summary: "Can see and do everything across the system.",
+      },
+      manager: {
+        label: "Manager",
+        summary:
+          "Holds every workspace and user permission. Cannot modify LLM, vectorDB, embedding, or other connections.",
+      },
+      default: {
+        label: "Default",
+        summary:
+          "Can only send chats, with file attachments, in workspaces they are added to.",
+      },
+    },
+    modal: {
+      "create-title": "Create a role",
+      "edit-title": "Edit role {{role}}",
+      name: "Role name",
+      "name-placeholder": "Document uploader",
+      permissions: "Permissions",
+      "permissions-hint":
+        "Users with this role can always chat in the workspaces they are added to. Pick what else they can do.",
+      error: "Error: {{error}}",
+      cancel: "Cancel",
+      save: "Save role",
+      create: "Create role",
+    },
+    hint: {
+      title: "Permissions",
+      chat: "Can send chats with workspaces they are added to.",
+      "no-providers":
+        "Cannot modify LLM, vectorDB, embedding, or other connections.",
+    },
+    groups: {
+      workspace: {
+        title: "Workspaces and users",
+        description:
+          "A manager holds all of these. A default user only attaches files to chats.",
+      },
+      system: {
+        title: "System administration",
+        description:
+          "Only administrators hold these by default. Give them out with care.",
+      },
+    },
+    permission: {
+      workspacesViewAll: {
+        title: "Access every workspace",
+        description:
+          "Open every workspace without being added to it. Without this, the role only reaches the workspaces a user is a member of, and its other workspace permissions only apply there.",
+      },
+      workspacesCreate: {
+        title: "Create workspaces",
+        description: "Create new workspaces. The creator becomes a member.",
+      },
+      workspacesManage: {
+        title: "Manage workspace settings",
+        description:
+          "Change a workspace's settings and prompt, reset its vector database or delete it.",
+      },
+      workspacesMembers: {
+        title: "Manage workspace members",
+        description: "Choose which users belong to a workspace.",
+      },
+      documentsAttach: {
+        title: "Attach files to chats",
+        description:
+          "Attach files and images to a chat. They are read for that chat only and are not added to the workspace's documents. Default users have this.",
+      },
+      documentsManage: {
+        title: "Manage workspace documents",
+        description:
+          "Upload and embed documents into a workspace's knowledge base, remove them and use data connectors. The document library is shared, so this role sees every uploaded document on the instance.",
+      },
+      usersManage: {
+        title: "Manage users",
+        description:
+          "Create, edit, suspend and delete users. They can only give out roles that hold no more than their own, and can never touch an administrator.",
+      },
+      invitesManage: {
+        title: "Manage invites",
+        description: "Create and deactivate invite links.",
+      },
+      chatsViewAll: {
+        title: "View all chats",
+        description: "View, export and delete the chats of every user.",
+      },
+      customizationManage: {
+        title: "Customize the instance",
+        description:
+          "Change the instance's name, logo, footer links and other appearance settings.",
+      },
+      browserExtensionManage: {
+        title: "Use the browser extension",
+        description: "Create and use browser extension API keys.",
+      },
+      localModelsManage: {
+        title: "Manage built-in models",
+        description:
+          "Download and remove models for the built-in LLM engine, where it is enabled.",
+      },
+      aiProvidersManage: {
+        title: "Manage AI providers",
+        description:
+          "Change the LLM, vector database, embedder, text splitting, image generation, voice and transcription settings, and model routers.",
+        warning:
+          "This decides where every chat and document on the instance is sent, and exposes the provider settings.",
+      },
+      defaultSystemPromptManage: {
+        title: "Manage the default system prompt",
+        description: "Change the system prompt new workspaces start with.",
+      },
+      promptVariablesManage: {
+        title: "Manage system prompt variables",
+        description: "Create, edit and delete system prompt variables.",
+      },
+      agentSkillsManage: {
+        title: "Manage agent skills",
+        description:
+          "Turn agent skills on and off for the instance and configure them, and manage agent flows, MCP servers and imported skills.",
+        warning:
+          "MCP servers and imported skills run code on the server, so this is close to administrator access.",
+      },
+      communityHubManage: {
+        title: "Use the Community Hub",
+        description:
+          "Connect the instance to the Community Hub and import or publish items.",
+        warning: "Imported agent skills run code on the server.",
+      },
+      embedsManage: {
+        title: "Manage chat embeds",
+        description:
+          "Create, edit and delete chat embed widgets for any workspace, and view and export their chats.",
+      },
+      eventLogsManage: {
+        title: "View event logs",
+        description: "View and clear the instance's event logs.",
+      },
+      apiKeysManage: {
+        title: "Manage developer API keys",
+        description: "Create and delete developer API keys.",
+        warning:
+          "A developer API key can do everything an administrator can, including creating administrators.",
+      },
+      mobileManage: {
+        title: "Manage AnythingLLM Mobile",
+        description:
+          "Pair and remove AnythingLLM Mobile devices. A paired device acts as the user who paired it.",
+      },
     },
   },
   login: {
@@ -281,6 +454,10 @@ const TRANSLATIONS = {
       "tooltip-description":
         "You are in query mode, which only uses information from your documents. Switch to chat mode for more flexible conversations, or click here to visit our documentation to learn more about chat modes.",
     },
+    no_response: "Model failed to respond.",
+    agent_session_exited: "You ended the agent session.",
+    token_limit_reached:
+      "Response hit the max output token limit. Increase the model's max output tokens to allow longer responses.",
     temperature: {
       title: "LLM Temperature",
       "desc-end":
@@ -373,6 +550,8 @@ const TRANSLATIONS = {
         title: "Generate images",
         description:
           "Allow the agent to generate images from chat, or edit images attached to the conversation, using your configured image generation provider.",
+        noProvider:
+          "No image generation provider is set up, so this skill will fail when the agent uses it. <a>Set up a provider</a> first.",
       },
       web: {
         title: "Web Search",
@@ -382,7 +561,7 @@ const TRANSLATIONS = {
       sql: {
         title: "SQL Connector",
         description:
-          "Enable your agent to be able to leverage SQL to answer you questions by connecting to various SQL database providers.",
+          "Enable your agent to be able to leverage SQL to answer your questions by connecting to various SQL database providers.",
       },
       scheduledJob: {
         title: "Create scheduled jobs",
@@ -844,6 +1023,12 @@ const TRANSLATIONS = {
       title: "Branding & Whitelabeling",
       description:
         "White-label your AnythingLLM instance with custom branding.",
+      tabs: {
+        identity: "Identity",
+        colors: "Colors",
+        sidebar: "Sidebar",
+        browser: "Browser",
+      },
     },
     chat: {
       title: "Chat",
@@ -866,6 +1051,36 @@ const TRANSLATIONS = {
       theme: {
         title: "Theme",
         description: "Select your preferred color theme for the application.",
+      },
+      palette: {
+        title: "Color palette",
+        description:
+          "Choose a color palette. It applies to both light and dark mode.",
+        enforced:
+          "Your administrator has set the color palette for this instance.",
+        "default-badge": "Default",
+      },
+      "instance-palettes": {
+        title: "Color palettes",
+        description:
+          "Click a palette to make it the default for everyone on this instance. Custom palettes are a main color, which tints the background, sidebar and content, and an accent for buttons and links.",
+        new: "New palette",
+        edit: "Edit palette",
+        delete: "Delete palette",
+        name: "Palette name",
+        "name-required": "Give the palette a name.",
+        colors: {
+          main: "Main color",
+          accent: "Accent",
+        },
+        "preview-note":
+          "Changes preview across the app and are saved when you click Done.",
+        done: "Done",
+        cancel: "Cancel",
+        enforce: "Enforce the default palette",
+        "enforce-description":
+          "Everyone on this instance uses the default palette and cannot change it.",
+        "save-failed": "Failed to save color palettes: {{error}}",
       },
       "show-scrollbar": {
         title: "Show Scrollbar",
@@ -938,6 +1153,17 @@ const TRANSLATIONS = {
     messages: {
       error: "Error: {{error}}",
     },
+    scopes: {
+      full: "Full access",
+      chat: "Chat",
+      workspace: "Workspaces",
+      documents: "Documents",
+      openai: "OpenAI compatible",
+      embeds: "Embeds",
+      mcp: "MCP servers",
+      users: "Users",
+      sso: "SSO",
+    },
     modal: {
       title: "Create new API key",
       cancel: "Cancel",
@@ -951,17 +1177,49 @@ const TRANSLATIONS = {
         helper:
           "Optional. Use a friendly name so you can identify this key later.",
       },
+      editTitle: "Edit API key scopes",
+      save: "Save",
+      scope: {
+        label: "Scopes",
+        helper: {
+          full: "Can access and manage everything on this instance.",
+          chat: "Chat with workspaces and in threads, start new threads, and read chat history.",
+          workspace:
+            "Update or delete workspaces, their embedded documents, and their threads. Chatting needs Chat.",
+          documents:
+            "Upload, read, and organize documents in the shared document store. A key limited to specific workspaces can only upload into those workspaces.",
+          openai:
+            "Use the OpenAI compatible endpoints, including chat completions with the key's workspaces.",
+          embeds: "Manage chat embeds and read their chats.",
+          mcp: "List, start, stop, and remove MCP servers and toggle their tools. Adding or editing a server needs full access.",
+          users:
+            "Manage users, invites, and workspace membership. Cannot create or change admins.",
+          sso: "Issue login tokens that sign in as any user, including admins. Treat this key like a full access key.",
+        },
+      },
+      workspaces: {
+        label: "Limit to specific workspaces",
+        placeholder: "Select workspaces",
+        empty: "No workspaces found",
+        helper: "When not limited, the key's scopes apply to every workspace.",
+        instanceWide:
+          "These scopes act on the whole instance and are not limited to the selected workspaces: {{scopes}}",
+      },
     },
     row: {
       copy: "Copy API Key",
       copied: "Copied",
       unnamed: "--",
+      edit: "Edit scopes",
+      noScopes: "No scopes",
+      noWorkspaces: "No workspaces",
       deleteConfirm:
         "Are you sure you want to deactivate this api key?\nAfter you do this it will not longer be useable.\n\nThis action is irreversible.",
     },
     table: {
       name: "Name",
       key: "API Key",
+      scope: "Scope",
       by: "Created By",
       created: "Created",
     },
@@ -982,6 +1240,11 @@ const TRANSLATIONS = {
           "If your deployment uses a reasoning model (o1, o1-mini, o3-mini, etc.), set this to “Reasoning”. Otherwise, your chat requests may fail.",
         default: "Default",
         reasoning: "Reasoning",
+        agent_api: "Agent API",
+        agent_api_tooltip:
+          "The API used for agent calls. Keep Chat Completions unless your deployment requires the Responses API (eg: GPT-6 with tools). Not every model or region supports the Responses API.",
+        chat_completions: "Chat Completions",
+        responses: "Responses API",
       },
     },
   },
@@ -1249,6 +1512,7 @@ const TRANSLATIONS = {
       sender: "Sender",
       message: "Message",
       response: "Response",
+      feedback: "Feedback",
       at: "Sent At",
     },
   },
@@ -1511,10 +1775,6 @@ const TRANSLATIONS = {
     manage: {
       documents: "Documents",
       "data-connectors": "Data Connectors",
-      "desktop-only":
-        "Editing these settings are only available on a desktop device. Please access this page on your desktop to continue.",
-      dismiss: "Dismiss",
-      editing: "Editing",
     },
     directory: {
       "my-documents": "My Documents",
@@ -1536,6 +1796,23 @@ const TRANSLATIONS = {
       deselect_all: "Deselect All",
       remove_selected: "Remove Selected",
       save_embed: "Save and Embed",
+      "in-workspace": "In workspace",
+      "upload-files": "Upload files",
+      "add-link": "Add link",
+      "selected-count_one": "{{count}} selected",
+      "selected-count_other": "{{count}} selected",
+      "move-to-folder": "Move to folder",
+      "ready-to-embed_one": "{{count}} file ready to embed",
+      "ready-to-embed_other": "{{count}} files ready to embed",
+      "add-to-queue": "Add to queue",
+      staged: "Ready to embed",
+      pinned: "Pinned",
+      watching: "Watching",
+      pin: "Pin to workspace",
+      unpin: "Unpin from workspace",
+      watch: "Watch for changes",
+      unwatch: "Stop watching for changes",
+      "remove-from-workspace": "Remove from workspace",
     },
     upload: {
       "processor-offline": "Document Processor Unavailable",
@@ -1575,6 +1852,9 @@ const TRANSLATIONS = {
     },
   },
   chat_window: {
+    loading_chat_history: "Loading chat history...",
+    loading_chat_recalling: "Recalling our conversation...",
+    loading_chat_remembering: "Remembering what we talked about...",
     attachments_processing: "Attachments are processing. Please wait...",
     generating_response: "Generating response",
     thought_in_progress: "Model is Thinking...",
@@ -1681,6 +1961,34 @@ const TRANSLATIONS = {
       batch_submit_all: "Submit all",
       batch_next: "Next",
       answer_skipped: "[user skipped]",
+      email: {
+        send_title: "Send email",
+        reply_title: "Send reply",
+        draft_title: "Create draft",
+        draft_reply_title: "Create draft reply",
+        update_draft_title: "Update draft",
+        send_draft_title: "Send draft",
+        via_provider: "via {{provider}}",
+        to: "To:",
+        subject: "Subject:",
+        add_recipient: "Add recipient",
+        remove_recipient: "Remove {{email}}",
+        edit: "Edit",
+        done: "Done",
+        deny: "Deny",
+        sent_to: "To {{recipients}}",
+        sent: "Sent",
+        saved_to: "Draft saved · To {{recipients}}",
+        saved: "Draft saved",
+        attachment_one: "{{count}} attachment",
+        attachment_other: "{{count}} attachments",
+        not_sent_denied: "Not sent · the agent was told to stop",
+        not_sent_timeout: "Not sent · no response in time",
+        not_saved_denied: "Not saved · the agent was told to stop",
+        not_saved_timeout: "Not saved · no response in time",
+        show_preview: "Show email",
+        hide_preview: "Hide email",
+      },
     },
     memories: {
       title: "Memories",

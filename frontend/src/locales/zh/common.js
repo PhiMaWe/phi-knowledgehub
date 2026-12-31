@@ -110,6 +110,7 @@ const TRANSLATIONS = {
     "scheduled-jobs": "计划好的任务",
     "model-router": "型号路由器",
     "image-generation": "图像生成",
+    roles: "角色",
   },
   login: {
     "multi-user": {
@@ -284,6 +285,10 @@ const TRANSLATIONS = {
         max: "最高",
       },
     },
+    token_limit_reached:
+      "回复已达到最大输出 token 限制。增加模型的最大输出 token 数量，以便生成更长的回复。",
+    no_response: "模型未能响应。",
+    agent_session_exited: "你已结束智能体会话。",
   },
   "vector-workspace": {
     identifier: "向量数据库标识符",
@@ -727,6 +732,8 @@ const TRANSLATIONS = {
         title: "生成图像",
         description:
           "允许代理使用您配置的图像生成提供商，从聊天内容中生成图片，或编辑与对话相关的图片。",
+        noProvider:
+          "尚未设置图像生成提供商，因此代理使用此技能时将会失败。请先<a>设置提供商</a>。",
       },
     },
     mcp: {
@@ -739,7 +746,7 @@ const TRANSLATIONS = {
       "start-server": "启动 MCP 服务器",
       "delete-server": "删除 MCP 服务器",
       "tool-count-warning":
-        "这个 MCP 服务器启用了 <b> 工具，这些工具会在每次聊天中使用上下文信息。</b> 建议禁用不需要的工具，以节省上下文。<br />",
+        "这个 MCP 服务器启用了 <b>{{count}} 个工具</b>，这些工具会在每次聊天中消耗上下文。<br />建议禁用不需要的工具，以节省上下文。",
       "startup-command": "启动命令",
       command: "命令",
       arguments: "争论",
@@ -798,6 +805,12 @@ const TRANSLATIONS = {
     branding: {
       title: "品牌与白标设置",
       description: "使用自定义品牌对白标您的 AnythingLLM 实例。",
+      tabs: {
+        identity: "身份",
+        colors: "颜色",
+        sidebar: "侧边栏",
+        browser: "浏览器",
+      },
     },
     chat: {
       title: "聊天",
@@ -871,6 +884,32 @@ const TRANSLATIONS = {
         title: "关闭自动滚动功能",
         description: "在收到新消息时，取消自动滚动到聊天窗口底部的功能。",
       },
+      palette: {
+        title: "调色板",
+        description: "选择一个调色板。它同时适用于浅色模式和深色模式。",
+        enforced: "您的管理员已为此实例设置了调色板。",
+        "default-badge": "默认",
+      },
+      "instance-palettes": {
+        title: "调色板",
+        description:
+          "点击调色板，将其设置为该实例中所有用户的默认设置。自定义调色板包含一个主色，用于着色背景、侧边栏和内容，以及用于按钮和链接的强调色。",
+        new: "新建调色板",
+        edit: "编辑调色板",
+        delete: "删除调色板",
+        name: "调色板名称",
+        "name-required": "为这个调色板起一个名字。",
+        colors: {
+          main: "主色",
+          accent: "强调色",
+        },
+        "preview-note": "在整个应用程序中预览更改，并在点击“完成”时保存。",
+        done: "完成",
+        cancel: "取消",
+        enforce: "强制使用默认调色板",
+        "enforce-description": "此实例中的所有人都使用默认调色板，且无法更改。",
+        "save-failed": "保存调色板失败：{{error}}",
+      },
     },
   },
   api: {
@@ -894,6 +933,33 @@ const TRANSLATIONS = {
         placeholder: "生产环境集成",
         helper: "可选。使用一个易于识别的名称，以便之后识别此密钥。",
       },
+      editTitle: "编辑 API 密钥权限范围",
+      save: "保存",
+      scope: {
+        label: "权限范围",
+        helper: {
+          full: "可以访问和管理此实例上的所有内容。",
+          chat: "在工作区和对话线程中聊天、创建新线程并查看聊天记录。",
+          workspace:
+            "更新或删除工作区及其已嵌入的文档和对话线程。聊天需要“聊天”权限。",
+          documents:
+            "在共享文档库中上传、查看和整理文档。限定于特定工作区的密钥只能上传到这些工作区。",
+          openai:
+            "使用 OpenAI 兼容的接口，包括在密钥的工作区中使用 Chat completions。",
+          embeds: "管理嵌入式对话并查看其聊天记录。",
+          mcp: "列出、启动、停止和移除 MCP 服务器，并启用或禁用其工具。添加或编辑服务器需要“完全访问”。",
+          users: "管理用户、邀请和工作区成员。无法创建或修改管理员。",
+          sso: "签发可以任意用户（包括管理员）身份登录的令牌。请将此密钥视为完全访问密钥。",
+        },
+      },
+      workspaces: {
+        label: "仅限特定工作区",
+        placeholder: "选择工作区",
+        empty: "未找到工作区",
+        helper: "未限定时，密钥的权限范围适用于所有工作区。",
+        instanceWide:
+          "以下权限范围作用于整个实例，不受所选工作区的限制：{{scopes}}",
+      },
     },
     row: {
       copy: "复制 API 密钥",
@@ -901,12 +967,27 @@ const TRANSLATIONS = {
       unnamed: "--",
       deleteConfirm:
         "确定要停用此 API 密钥吗？\n停用后将无法再使用。\n\n此操作不可撤销。",
+      edit: "编辑权限范围",
+      noScopes: "无权限范围",
+      noWorkspaces: "无工作区",
     },
     table: {
       name: "名称",
       key: "API 密钥",
       by: "创建者",
       created: "创建时间",
+      scope: "权限范围",
+    },
+    scopes: {
+      full: "完全访问",
+      chat: "聊天",
+      workspace: "工作区",
+      documents: "文档",
+      openai: "OpenAI 兼容",
+      embeds: "嵌入式对话",
+      mcp: "MCP 服务器",
+      users: "用户",
+      sso: "SSO",
     },
   },
   llm: {
@@ -923,6 +1004,11 @@ const TRANSLATIONS = {
         model_type: "模型类型",
         default: "预设",
         reasoning: "推理",
+        agent_api: "智能体 API",
+        agent_api_tooltip:
+          "智能体调用所使用的 API。除非你的部署需要 Responses API（例如带工具的 GPT-6），否则请保留 Chat Completions。并非所有模型或区域都支持 Responses API。",
+        chat_completions: "Chat Completions",
+        responses: "Responses API",
         model_type_tooltip:
           "如果您的部署使用了推理模型（例如 o1、o1-mini、o3-mini 等），请将此选项设置为“推理”。否则，您的聊天请求可能会失败。",
       },
@@ -994,6 +1080,7 @@ const TRANSLATIONS = {
       message: "消息",
       response: "响应",
       at: "发送时间",
+      feedback: "反馈",
     },
   },
   event: {
@@ -1120,10 +1207,6 @@ const TRANSLATIONS = {
     manage: {
       documents: "文档",
       "data-connectors": "数据连接器",
-      "desktop-only":
-        "这些设置只能在桌面设备上编辑。请使用桌面访问此页面以继续操作。",
-      dismiss: "关闭",
-      editing: "正在编辑",
     },
     directory: {
       "my-documents": "我的文档",
@@ -1145,6 +1228,23 @@ const TRANSLATIONS = {
       "total-documents_other": "{{count}} 类型的文件",
       "search-results_one": "{{count}} 的结果",
       "search-results_other": "{{count}} 的结果",
+      "in-workspace": "在工作场所",
+      "upload-files": "上传文件",
+      "add-link": "添加链接",
+      "selected-count_one": "{{count}} 已选择",
+      "selected-count_other": "{{count}} 已选择",
+      "move-to-folder": "移动到文件夹",
+      "ready-to-embed_one": "{{count}} 文件已准备好嵌入",
+      "ready-to-embed_other": "{{count}} 文件已准备好嵌入",
+      "add-to-queue": "添加到待办清单",
+      staged: "准备好嵌入",
+      pinned: "置顶",
+      watching: "观看",
+      pin: "将文件或项目固定到工作区",
+      unpin: "从工作区移除",
+      watch: "请留意变化",
+      unwatch: "停止观察变化",
+      "remove-from-workspace": "从工作区域移除",
     },
     upload: {
       "processor-offline": "文档处理器不可用",
@@ -1217,6 +1317,9 @@ const TRANSLATIONS = {
     },
   },
   chat_window: {
+    loading_chat_history: "正在加载聊天记录...",
+    loading_chat_recalling: "正在回顾我们的对话...",
+    loading_chat_remembering: "正在回想我们聊过的内容...",
     send_message: "发送消息",
     attach_file: "向此对话附加文件",
     text_size: "更改文字大小。",
@@ -1248,7 +1351,7 @@ const TRANSLATIONS = {
     workspace_llm_manager: {
       search: "搜索",
       loading_workspace_settings: "正在载入工作区设置",
-      available_models: "可用模型",
+      available_models: "{{provider}} 的可用模型",
       available_models_description: "可用模型说明",
       save: "保存",
       saving: "正在保存",
@@ -1302,6 +1405,34 @@ const TRANSLATIONS = {
       batch_submit_all: "提交所有",
       batch_next: "接下来",
       answer_skipped: "[用户已跳过]",
+      email: {
+        send_title: "发送邮件",
+        reply_title: "发送回复",
+        draft_title: "创建草稿",
+        draft_reply_title: "创建回复草稿",
+        update_draft_title: "更新草稿",
+        send_draft_title: "发送草稿",
+        via_provider: "通过 {{provider}}",
+        to: "收件人：",
+        subject: "主题：",
+        add_recipient: "添加收件人",
+        remove_recipient: "移除 {{email}}",
+        edit: "编辑",
+        done: "完成",
+        deny: "拒绝",
+        sent_to: "收件人：{{recipients}}",
+        sent: "已发送",
+        saved_to: "草稿已保存 · 收件人：{{recipients}}",
+        saved: "草稿已保存",
+        attachment_one: "{{count}} 个附件",
+        attachment_other: "{{count}} 个附件",
+        not_sent_denied: "未发送 · 已要求代理停止",
+        not_sent_timeout: "未发送 · 未及时响应",
+        not_saved_denied: "未保存 · 已要求代理停止",
+        not_saved_timeout: "未保存 · 未及时响应",
+        show_preview: "显示邮件",
+        hide_preview: "隐藏邮件",
+      },
     },
     custom_skills: "定制技能",
     agent_flows: "代理人流动",
@@ -1783,13 +1914,13 @@ const TRANSLATIONS = {
       "calculated-section-label": "计算规则——按照优先级顺序进行评估",
       "llm-section-label":
         "LLM 规则——如果没有任何规则计算结果与给定条件匹配，则作为批量进行评估",
-      "llm-rule-body": "匹配“{{description}}”后，然后将结果路由到“<route>”",
-      "calculated-no-conditions":
-        "无任何条件——前往<route>，{{route}}，</route>",
+      "llm-rule-body":
+        "匹配 <desc>“{{description}}”</desc> 后，路由到 <route>{{route}}</route>",
+      "calculated-no-conditions": "无条件——路由到 <route>{{route}}</route>",
       "calculated-single-condition":
         '如果满足条件：<prop> {{property}}，</prop> {{comparator}}，<val>"{{value}}"，</val>，则将路由到 <route>{{route}}</route>',
       "calculated-multi-condition":
-        "如果满足<cond>的条件，则将路径设置为<route>",
+        "如果满足 <cond>{{conditions}}</cond> 中的{{quantifier}}条件，则路由到 <route>{{route}}</route>",
       "comparator-contains": "包含",
       "comparator-matches": "比赛",
       "comparator-between": "之间",
@@ -1911,6 +2042,169 @@ const TRANSLATIONS = {
       heading: "正在生成您的图像…",
       description: "这可能需要一些时间。一旦准备好，它就会在这里显示出来。",
       aborted: "图像生成已终止。",
+    },
+  },
+  roles: {
+    title: "角色",
+    description:
+      "每个用户都有一个角色。内置角色无法修改。自定义角色可以在其用户所加入的工作区中聊天，并拥有您选择的权限。只有管理员可以管理角色。删除自定义角色后，其用户将恢复为默认角色。",
+    "new-role": "新建角色",
+    table: {
+      role: "角色",
+      permissions: "权限",
+      users: "用户",
+    },
+    "built-in": "内置",
+    "chat-only": "仅聊天。",
+    edit: "编辑",
+    delete: "删除",
+    "delete-confirm": "确定要删除角色 {{role}} 吗？",
+    "delete-users-note": "拥有此角色的用户：{{count}}。他们将变为默认用户。",
+    "delete-irreversible": "此操作不可撤销。",
+    deleted: "角色已删除。",
+    builtin: {
+      admin: {
+        label: "管理员",
+        summary: "可以查看并执行系统中的所有操作。",
+      },
+      manager: {
+        label: "经理",
+        summary:
+          "拥有所有工作区和用户权限。无法修改 LLM、向量数据库、嵌入器或其他连接。",
+      },
+      default: {
+        label: "默认",
+        summary: "只能在被添加到的工作区中发送聊天，并可附加文件。",
+      },
+    },
+    modal: {
+      "create-title": "创建角色",
+      "edit-title": "编辑角色 {{role}}",
+      name: "角色名称",
+      "name-placeholder": "文档上传者",
+      permissions: "权限",
+      "permissions-hint":
+        "拥有此角色的用户始终可以在其所加入的工作区中聊天。请选择他们还可以执行的其他操作。",
+      error: "错误：{{error}}",
+      cancel: "取消",
+      save: "保存角色",
+      create: "创建角色",
+    },
+    hint: {
+      title: "权限",
+      chat: "可以在其所加入的工作区中发送聊天。",
+      "no-providers": "无法修改 LLM、向量数据库、嵌入器或其他连接。",
+    },
+    groups: {
+      workspace: {
+        title: "工作区和用户",
+        description: "经理拥有以上所有权限。默认用户只能在聊天中附加文件。",
+      },
+      system: {
+        title: "系统管理",
+        description: "默认只有管理员拥有这些权限。请谨慎授予。",
+      },
+    },
+    permission: {
+      workspacesViewAll: {
+        title: "访问所有工作区",
+        description:
+          "无需加入即可打开每个工作区。没有此权限时，该角色只能访问用户所属的工作区，其其他工作区权限也仅在这些工作区中生效。",
+      },
+      workspacesCreate: {
+        title: "创建工作区",
+        description: "创建新工作区。创建者将成为成员。",
+      },
+      workspacesManage: {
+        title: "管理工作区设置",
+        description:
+          "更改工作区的设置和提示词、重置其向量数据库或删除该工作区。",
+      },
+      workspacesMembers: {
+        title: "管理工作区成员",
+        description: "选择哪些用户属于某个工作区。",
+      },
+      documentsAttach: {
+        title: "在聊天中附加文件",
+        description:
+          "在聊天中附加文件和图片。它们仅用于该聊天，不会添加到工作区的文档中。默认用户拥有此权限。",
+      },
+      documentsManage: {
+        title: "管理工作区文档",
+        description:
+          "将文档上传并嵌入到工作区的知识库中、删除文档，并使用数据连接器。文档库是共享的，因此此角色可以看到实例上所有已上传的文档。",
+      },
+      usersManage: {
+        title: "管理用户",
+        description:
+          "创建、编辑、暂停和删除用户。他们只能分配权限不超过自身的角色，并且不能操作管理员。",
+      },
+      invitesManage: {
+        title: "管理邀请",
+        description: "创建和停用邀请链接。",
+      },
+      chatsViewAll: {
+        title: "查看所有聊天",
+        description: "查看、导出和删除所有用户的聊天。",
+      },
+      customizationManage: {
+        title: "自定义实例",
+        description: "更改实例的名称、徽标、页脚链接及其他外观设置。",
+      },
+      browserExtensionManage: {
+        title: "使用浏览器扩展",
+        description: "创建并使用浏览器扩展 API 密钥。",
+      },
+      localModelsManage: {
+        title: "管理内置模型",
+        description: "在已启用内置 LLM 引擎的情况下，下载和删除其模型。",
+      },
+      aiProvidersManage: {
+        title: "管理 AI 提供商",
+        description:
+          "更改 LLM、向量数据库、嵌入器、文本分割、图像生成、语音和转录设置，以及模型路由器。",
+        warning:
+          "此设置决定实例上每个聊天和文档的发送位置，并会暴露提供商设置。",
+      },
+      defaultSystemPromptManage: {
+        title: "管理默认系统提示词",
+        description: "更改新工作区默认使用的系统提示词。",
+      },
+      promptVariablesManage: {
+        title: "管理系统提示词变量",
+        description: "创建、编辑和删除系统提示词变量。",
+      },
+      agentSkillsManage: {
+        title: "管理代理技能",
+        description:
+          "为实例开启或关闭代理技能并进行配置，同时管理代理流程、MCP 服务器和导入的技能。",
+        warning:
+          "MCP 服务器和导入的技能会在服务器上运行代码，因此这接近管理员权限。",
+      },
+      communityHubManage: {
+        title: "使用 Community Hub",
+        description: "将实例连接到 Community Hub，并导入或发布项目。",
+        warning: "导入的代理技能会在服务器上运行代码。",
+      },
+      embedsManage: {
+        title: "管理嵌入式对话",
+        description:
+          "为任意工作区创建、编辑和删除嵌入式对话小组件，并查看和导出其对话。",
+      },
+      eventLogsManage: {
+        title: "查看事件日志",
+        description: "查看并清除实例的事件日志。",
+      },
+      apiKeysManage: {
+        title: "管理开发者API密钥",
+        description: "创建和删除开发者API密钥。",
+        warning: "开发者API密钥可以执行管理员的所有操作，包括创建管理员。",
+      },
+      mobileManage: {
+        title: "管理 AnythingLLM Mobile",
+        description:
+          "配对和移除 AnythingLLM Mobile 设备。已配对的设备以配对它的用户身份运行。",
+      },
     },
   },
 };

@@ -115,6 +115,7 @@ const TRANSLATIONS = {
     "scheduled-jobs": "Planlagte opgaver",
     "model-router": "Model-router",
     "image-generation": "Billedgenerering",
+    roles: "Roller",
   },
   login: {
     "multi-user": {
@@ -260,6 +261,10 @@ const TRANSLATIONS = {
         max: "Maks",
       },
     },
+    token_limit_reached:
+      "Svaret nåede det maksimale tilladte antal tokens. Øg modellens maksimale antal tokens, så svaret kan være længere.",
+    no_response: "Modellen kunne ikke svare.",
+    agent_session_exited: "Du afsluttede agent-sessionen.",
   },
   "vector-workspace": {
     identifier: "Identifikator for vektordatabase",
@@ -733,6 +738,8 @@ const TRANSLATIONS = {
         title: "Generer billeder",
         description:
           "Lad agenten generere billeder fra chat, eller redigere de vedhæftede billeder i samtalen, ved hjælp af den leverandør, du har konfigureret til billedgenerering.",
+        noProvider:
+          "Der er ikke konfigureret en udbyder af billedgenerering, så denne færdighed vil fejle, når agenten bruger den. <a>Konfigurer en udbyder</a> først.",
       },
     },
     mcp: {
@@ -746,7 +753,7 @@ const TRANSLATIONS = {
       "start-server": "Start MCP-serveren",
       "delete-server": "Slet MCP-serveren",
       "tool-count-warning":
-        "Denne MCP-server har <b>aktiverede</b>værktøjer, som vil forbruge kontekst i hvert chat-session.<br />Overvej at deaktivere uønskede værktøjer for at spare på konteksten.",
+        "Denne MCP-server har <b>{{count}} aktiverede værktøjer</b>, som vil forbruge kontekst i hver chat.<br />Overvej at deaktivere uønskede værktøjer for at spare på konteksten.",
       "startup-command": "Startkommando",
       command: "Instruktion",
       arguments: "Argumenter",
@@ -823,6 +830,35 @@ const TRANSLATIONS = {
         helper:
           "Valgfrit. Brug et sigende navn, så du nemt kan kende nøglen senere.",
       },
+      editTitle: "Rediger API-nøglens tilladelser",
+      save: "Gem",
+      scope: {
+        label: "Tilladelser",
+        helper: {
+          full: "Kan tilgå og administrere alt på denne instans.",
+          chat: "Chat med arbejdsområder og i tråde, start nye tråde og læs chathistorikken.",
+          workspace:
+            'Opdater eller slet arbejdsområder, deres indlejrede dokumenter og deres tråde. Chat kræver "Chat".',
+          documents:
+            "Upload, læs og organiser dokumenter i det fælles dokumentlager. En nøgle, der er begrænset til bestemte arbejdsområder, kan kun uploade til disse arbejdsområder.",
+          openai:
+            "Brug de OpenAI-kompatible endpoints, herunder Chat completions med nøglens arbejdsområder.",
+          embeds: "Administrer chat-indlejringer og læs deres chats.",
+          mcp: 'Vis, start, stop og fjern MCP-servere, og slå deres værktøjer til og fra. Tilføjelse eller redigering af en server kræver "Fuld adgang".',
+          users:
+            "Administrer brugere, invitationer og medlemskab af arbejdsområder. Kan ikke oprette eller ændre administratorer.",
+          sso: "Udsted login-tokens, der logger ind som en hvilken som helst bruger, også administratorer. Behandl denne nøgle som en nøgle med fuld adgang.",
+        },
+      },
+      workspaces: {
+        label: "Begræns til bestemte arbejdsområder",
+        placeholder: "Vælg arbejdsområder",
+        empty: "Ingen arbejdsområder fundet",
+        helper:
+          "Uden begrænsning gælder nøglens tilladelser for alle arbejdsområder.",
+        instanceWide:
+          "Disse tilladelser virker på hele instansen og er ikke begrænset til de valgte arbejdsområder: {{scopes}}",
+      },
     },
     row: {
       copy: "Kopiér API-nøgle",
@@ -830,12 +866,27 @@ const TRANSLATIONS = {
       unnamed: "--",
       deleteConfirm:
         "Er du sikker på, at du vil deaktivere denne API-nøgle?\nNår du gør det, kan den ikke længere bruges.\n\nDenne handling kan ikke fortrydes.",
+      edit: "Rediger tilladelser",
+      noScopes: "Ingen tilladelser",
+      noWorkspaces: "Ingen arbejdsområder",
     },
     table: {
       name: "Navn",
       key: "API-nøgle",
       by: "Oprettet af",
       created: "Oprettet",
+      scope: "Tilladelser",
+    },
+    scopes: {
+      full: "Fuld adgang",
+      chat: "Chat",
+      workspace: "Arbejdsområder",
+      documents: "Dokumenter",
+      openai: "OpenAI-kompatibel",
+      embeds: "Chat-indlejringer",
+      mcp: "MCP-servere",
+      users: "Brugere",
+      sso: "SSO",
     },
   },
   llm: {
@@ -853,6 +904,11 @@ const TRANSLATIONS = {
         model_type: "Modeltype",
         default: "Standard",
         reasoning: "Begrundelse",
+        agent_api: "Agent-API",
+        agent_api_tooltip:
+          "Den API, der bruges til agentkald. Behold Chat Completions, medmindre din udrulning kræver Responses API (f.eks. GPT-6 med værktøjer). Ikke alle modeller eller regioner understøtter Responses API.",
+        chat_completions: "Chat Completions",
+        responses: "Responses API",
         model_type_tooltip:
           'Hvis din implementering bruger en ræsonnementsmodel (o1, o1-mini, o3-mini osv.), skal du indstille dette til "Ræsonnement". Ellers kan dine chat-anmodninger mislykkes.',
       },
@@ -929,6 +985,7 @@ const TRANSLATIONS = {
       message: "Besked",
       response: "Svar",
       at: "Sendt kl.",
+      feedback: "Tilbagemelding",
     },
   },
   event: {
@@ -1068,10 +1125,6 @@ const TRANSLATIONS = {
     manage: {
       documents: "Dokumenter",
       "data-connectors": "Datakonnektorer",
-      "desktop-only":
-        "Redigering af disse indstillinger er kun tilgængelig på en stationær enhed. Venligst tilgå denne side fra din stationære computer for at fortsætte.",
-      dismiss: "Afvis",
-      editing: "Redigerer",
     },
     directory: {
       "my-documents": "Mine dokumenter",
@@ -1093,6 +1146,23 @@ const TRANSLATIONS = {
       "total-documents_other": "{{count}} dokumenter",
       "search-results_one": "{{count}} resultat",
       "search-results_other": "{{count}} resultater",
+      "in-workspace": "På arbejdspladsen",
+      "upload-files": "Upload filer",
+      "add-link": "Tilføj link",
+      "selected-count_one": "{{count}} valgt",
+      "selected-count_other": "{{count}} valgt",
+      "move-to-folder": "Flyt til mappe",
+      "ready-to-embed_one": "{{count}} fil klar til at blive indlejret",
+      "ready-to-embed_other": "{{count}} filer er klar til at blive indlejret",
+      "add-to-queue": "Tilføj til kø",
+      staged: "Klar til at indsætte",
+      pinned: "Fastgjort",
+      watching: "At se",
+      pin: "Gem på arbejdsfladen",
+      unpin: "Fjern fra arbejdsområdet",
+      watch: "Hold øje med ændringer",
+      unwatch: "Stop med at overvåge efter ændringer",
+      "remove-from-workspace": "Fjern fra arbejdsområdet",
     },
     upload: {
       "processor-offline": "Dokumentbehandler utilgængelig",
@@ -1170,6 +1240,9 @@ const TRANSLATIONS = {
     },
   },
   chat_window: {
+    loading_chat_history: "Indlæser chathistorik...",
+    loading_chat_recalling: "Henter vores samtale...",
+    loading_chat_remembering: "Husker, hvad vi talte om...",
     send_message: "Send en besked",
     attach_file: "Vedhæft en fil til denne chat",
     text_size: "Ændr tekststørrelse.",
@@ -1263,6 +1336,34 @@ const TRANSLATIONS = {
       batch_submit_all: "Indsend alle",
       batch_next: "Næste",
       answer_skipped: "[bruger hopped over]",
+      email: {
+        send_title: "Send e-mail",
+        reply_title: "Send svar",
+        draft_title: "Opret kladde",
+        draft_reply_title: "Opret svarkladde",
+        update_draft_title: "Opdater kladde",
+        send_draft_title: "Send kladde",
+        via_provider: "via {{provider}}",
+        to: "Til:",
+        subject: "Emne:",
+        add_recipient: "Tilføj modtager",
+        remove_recipient: "Fjern {{email}}",
+        edit: "Rediger",
+        done: "Færdig",
+        deny: "Afvis",
+        sent_to: "Til {{recipients}}",
+        sent: "Sendt",
+        saved_to: "Kladde gemt · Til {{recipients}}",
+        saved: "Kladde gemt",
+        attachment_one: "{{count}} vedhæftet fil",
+        attachment_other: "{{count}} vedhæftede filer",
+        not_sent_denied: "Ikke sendt · agenten blev bedt om at stoppe",
+        not_sent_timeout: "Ikke sendt · intet svar i tide",
+        not_saved_denied: "Ikke gemt · agenten blev bedt om at stoppe",
+        not_saved_timeout: "Ikke gemt · intet svar i tide",
+        show_preview: "Vis e-mail",
+        hide_preview: "Skjul e-mail",
+      },
     },
     custom_skills: "Skræddersyede færdigheder",
     agent_flows: "Agentstrømme",
@@ -1355,6 +1456,12 @@ const TRANSLATIONS = {
     branding: {
       title: 'Brandstrategi og "white label"-løsninger',
       description: "Mærk din AnythingLLM-instans med dit eget brand.",
+      tabs: {
+        identity: "Identitet",
+        colors: "Farver",
+        sidebar: "Sidepanel",
+        browser: "Browser",
+      },
     },
     chat: {
       title: "Chat",
@@ -1438,6 +1545,36 @@ const TRANSLATIONS = {
         title: "Deaktiver automatisk rulle",
         description:
           "Deaktiver automatisk rulle ned til bundlinjen i chatten, når der modtages nye beskeder.",
+      },
+      palette: {
+        title: "Farvepalet",
+        description:
+          "Vælg en farvepalet. Den gælder for både lys og mørk tilstand.",
+        enforced:
+          "Din administrator har valgt farvepaletten for denne instans.",
+        "default-badge": "Standard",
+      },
+      "instance-palettes": {
+        title: "Farvepaletter",
+        description:
+          "Klik på en farvepalet for at gøre den standard for alle på denne instans. Tilpassede farvepaletter består af en primærfarve, der farver baggrunden, sidepanelet og indholdet, samt en accentfarve til knapper og links.",
+        new: "Ny farvepalet",
+        edit: "Rediger farvepalet",
+        delete: "Slet farvepaletten",
+        name: "Farvepaletens navn",
+        "name-required": "Giv paletten et navn.",
+        colors: {
+          main: "Hovedfarve",
+          accent: "Accent",
+        },
+        "preview-note":
+          'Ændringer vises i hele appen og gemmes, når du klikker på "Færdig".',
+        done: "Færdig",
+        cancel: "Annullér",
+        enforce: "Gennemtving standardfarvepaletten",
+        "enforce-description":
+          "Alle på denne instans bruger standardfarvepaletten, og de kan ikke ændre den.",
+        "save-failed": "Kunne ikke gemme farvepaletter: {{error}}",
       },
     },
   },
@@ -1901,7 +2038,7 @@ const TRANSLATIONS = {
       "calculated-single-condition":
         'Hvis <prop>{{property}}</prop> {{comparator}} <val> "_{{value}}_"</val>, så følg ruten til <route>{{route}}</route>',
       "calculated-multi-condition":
-        "Hvis {{quantifier}} fra <cond> er tilfældet, så følg ruten til <route>",
+        "Hvis {{quantifier}} af <cond>{{conditions}}</cond> er opfyldt, så følg ruten til <route>{{route}}</route>",
       "comparator-contains": "indeholder",
       "comparator-matches": "kampe",
       "comparator-between": "mellem",
@@ -2029,6 +2166,178 @@ const TRANSLATIONS = {
       description:
         "Det kan tage lidt tid. Det vil dukke op her, så snart det er klar.",
       aborted: "Genereringen af billedet blev afbrudt.",
+    },
+  },
+  roles: {
+    title: "Roller",
+    description:
+      "Alle brugere har én rolle. De indbyggede roller kan ikke ændres. En brugerdefineret rolle kan chatte i de arbejdsområder, dens brugere er tilføjet til, plus de tilladelser, du vælger. Kun administratorer kan administrere roller. Når en brugerdefineret rolle slettes, flyttes dens brugere tilbage til standardrollen.",
+    "new-role": "Ny rolle",
+    table: {
+      role: "Rolle",
+      permissions: "Tilladelser",
+      users: "Brugere",
+    },
+    "built-in": "Indbygget",
+    "chat-only": "Kun chat.",
+    edit: "Rediger",
+    delete: "Slet",
+    "delete-confirm": "Er du sikker på, at du vil slette rollen {{role}}?",
+    "delete-users-note":
+      "Brugere med denne rolle: {{count}}. De bliver standardbrugere.",
+    "delete-irreversible": "Denne handling kan ikke fortrydes.",
+    deleted: "Rolle slettet.",
+    builtin: {
+      admin: {
+        label: "Administrator",
+        summary: "Kan se og gøre alt i systemet.",
+      },
+      manager: {
+        label: "Manager",
+        summary:
+          "Har alle arbejdsområde- og brugertilladelser. Kan ikke ændre LLM-, vectorDB-, indlejrings- eller andre forbindelser.",
+      },
+      default: {
+        label: "Standard",
+        summary:
+          "Kan kun sende chats med filvedhæftninger i de arbejdsområder, de er tilføjet til.",
+      },
+    },
+    modal: {
+      "create-title": "Opret en rolle",
+      "edit-title": "Rediger rollen {{role}}",
+      name: "Rollenavn",
+      "name-placeholder": "Dokumentuploader",
+      permissions: "Tilladelser",
+      "permissions-hint":
+        "Brugere med denne rolle kan altid chatte i de arbejdsområder, de er tilføjet til. Vælg, hvad de ellers må.",
+      error: "Fejl: {{error}}",
+      cancel: "Annuller",
+      save: "Gem rolle",
+      create: "Opret rolle",
+    },
+    hint: {
+      title: "Tilladelser",
+      chat: "Kan sende chats i arbejdsområder, de er tilføjet til.",
+      "no-providers":
+        "Kan ikke ændre LLM-, vectorDB-, indlejrings- eller andre forbindelser.",
+    },
+    groups: {
+      workspace: {
+        title: "Arbejdsområder og brugere",
+        description:
+          "En manager har alle disse. En standardbruger vedhæfter kun filer til chats.",
+      },
+      system: {
+        title: "Systemadministration",
+        description:
+          "Kun administratorer har disse som standard. Uddel dem med omtanke.",
+      },
+    },
+    permission: {
+      workspacesViewAll: {
+        title: "Få adgang til alle arbejdsområder",
+        description:
+          "Åbn ethvert arbejdsområde uden at være tilføjet til det. Uden denne tilladelse rækker rollen kun til de arbejdsområder, brugeren er medlem af, og dens øvrige arbejdsområdetilladelser gælder kun der.",
+      },
+      workspacesCreate: {
+        title: "Opret arbejdsområder",
+        description: "Opret nye arbejdsområder. Opretteren bliver medlem.",
+      },
+      workspacesManage: {
+        title: "Administrer indstillinger for arbejdsområder",
+        description:
+          "Ændr et arbejdsområdes indstillinger og prompt, nulstil dets vektordatabase eller slet det.",
+      },
+      workspacesMembers: {
+        title: "Administrer medlemmer af arbejdsområder",
+        description: "Vælg hvilke brugere der hører til et arbejdsområde.",
+      },
+      documentsAttach: {
+        title: "Vedhæft filer til chats",
+        description:
+          "Vedhæft filer og billeder til en chat. De læses kun for den chat og tilføjes ikke arbejdsområdets dokumenter. Standardbrugere har denne tilladelse.",
+      },
+      documentsManage: {
+        title: "Administrer arbejdsområdets dokumenter",
+        description:
+          "Upload og indlejr dokumenter i et arbejdsområdes vidensbase, fjern dem og brug dataconnectors. Dokumentbiblioteket deles, så denne rolle ser alle uploadede dokumenter på instansen.",
+      },
+      usersManage: {
+        title: "Administrer brugere",
+        description:
+          "Opret, rediger, suspender og slet brugere. De kan kun uddele roller, der ikke har flere tilladelser end deres egen, og kan aldrig røre en administrator.",
+      },
+      invitesManage: {
+        title: "Administrer invitationer",
+        description: "Opret og deaktiver invitationslinks.",
+      },
+      chatsViewAll: {
+        title: "Se alle chats",
+        description: "Se, eksportér og slet alle brugeres chats.",
+      },
+      customizationManage: {
+        title: "Tilpas instansen",
+        description:
+          "Ændr instansens navn, logo, sidefodslinks og andre udseendeindstillinger.",
+      },
+      browserExtensionManage: {
+        title: "Brug browserudvidelsen",
+        description: "Opret og brug API-nøgler til browserudvidelsen.",
+      },
+      localModelsManage: {
+        title: "Administrer indbyggede modeller",
+        description:
+          "Download og fjern modeller til den indbyggede LLM-motor, hvor den er aktiveret.",
+      },
+      aiProvidersManage: {
+        title: "Administrer AI-udbydere",
+        description:
+          "Ændr indstillingerne for LLM, vektordatabase, indlejring, tekstopdeling, billedgenerering, stemme og transskription samt modelrouters.",
+        warning:
+          "Dette bestemmer, hvor alle chats og dokumenter på instansen sendes hen, og viser udbyderindstillingerne.",
+      },
+      defaultSystemPromptManage: {
+        title: "Administrer standardsystemprompten",
+        description: "Ændr den systemprompt, nye arbejdsområder starter med.",
+      },
+      promptVariablesManage: {
+        title: "Administrer variabler i systemprompten",
+        description: "Opret, rediger og slet variabler i systemprompten.",
+      },
+      agentSkillsManage: {
+        title: "Administrer agentfærdigheder",
+        description:
+          "Slå agentfærdigheder til og fra for instansen og konfigurér dem, og administrér agentflows, MCP-servere og importerede færdigheder.",
+        warning:
+          "MCP-servere og importerede færdigheder kører kode på serveren, så dette ligger tæt på administratoradgang.",
+      },
+      communityHubManage: {
+        title: "Brug Community Hub",
+        description:
+          "Forbind instansen til Community Hub og importér eller publicér elementer.",
+        warning: "Importerede agentfærdigheder kører kode på serveren.",
+      },
+      embedsManage: {
+        title: "Administrer chat-indlejringer",
+        description:
+          "Opret, rediger og slet chat-indlejringswidgets for alle arbejdsområder, og se og eksportér deres chats.",
+      },
+      eventLogsManage: {
+        title: "Se hændelseslogs",
+        description: "Se og ryd instansens hændelseslogs.",
+      },
+      apiKeysManage: {
+        title: "Administrer udvikler-API-nøgler",
+        description: "Opret og slet udvikler-API-nøgler.",
+        warning:
+          "En udvikler-API-nøgle kan gøre alt, en administrator kan, herunder oprette administratorer.",
+      },
+      mobileManage: {
+        title: "Administrer AnythingLLM Mobile",
+        description:
+          "Par og fjern AnythingLLM Mobile-enheder. En parret enhed handler som den bruger, der parrede den.",
+      },
     },
   },
 };

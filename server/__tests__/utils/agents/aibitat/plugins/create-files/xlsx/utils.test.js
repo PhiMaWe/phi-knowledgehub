@@ -141,6 +141,22 @@ describe("validateCSVData", () => {
 });
 
 describe("detectDelimiter", () => {
+  test("ignores delimiters inside quoted fields when parsing XLSX input", () => {
+    const csv = '"City, State, Country";Postal Code\n"Portland, OR, US";97201';
+    const delimiter = detectDelimiter(csv);
+
+    expect(delimiter).toBe(";");
+    expect(parseCSV(csv, delimiter)).toEqual([
+      ["City, State, Country", "Postal Code"],
+      ["Portland, OR, US", "97201"],
+    ]);
+  });
+
+  test("scans the entire first record when a quoted field spans lines", () => {
+    const csv = '"Say ""hello, there""\r\nagain"|Status\r\nx,y,z';
+    expect(detectDelimiter(csv)).toBe("|");
+  });
+
   test.each([
     ["a,b,c\n1,2,3", ","],
     ["a;b;c\n1;2;3", ";"],
@@ -174,23 +190,55 @@ describe("inferCellType", () => {
     ["42", 42],
     ["-0.5", -0.5],
     ["  42 ", 42],
-    ["007", 7],
+    ["0", 0],
+    ["0.5", 0.5],
     ["1,234", 1234],
     ["1,234,567.89", 1234567.89],
     ["-1,234", -1234],
     ["$1,234.56", 1234.56],
     ["$ 12", 12],
     ["$-5", -5],
+    ["-$5", -5],
+    ["-$1,234.56", -1234.56],
+    ["-€80", -80],
+    ["−$5", -5],
+    ["–5", -5],
+    ["$−5", -5],
+    ["($1,234.56)", -1234.56],
+    ["(450)", -450],
+    ["(1,234.5)", -1234.5],
+    ["(€ 80)", -80],
+    ["+$5", 5],
     ["€99.99", 99.99],
     ["£1000", 1000],
     ["¥1,000", 1000],
+    ["₩1,000", 1000],
+    ["US$5", 5],
+    ["R$ 10.50", 10.5],
+    ["80 €", 80],
+    ["-80 €", -80],
+    ["(1,234.56€)", -1234.56],
     ["50%", 0.5],
     ["12.5%", 0.125],
+    ["-5%", -0.05],
+    ["-12.5%", -0.125],
+    ["−5%", -0.05],
+    ["(12.5%)", -0.125],
+    ["+12.5%", 0.125],
+    ["123456789012345", 123456789012345],
+    ["$ 123,456,789,012,345", 123456789012345],
   ])("converts %j to the number %j", (input, expected) => {
     expect(inferCellType(input)).toBe(expected);
   });
 
   test.each([
+    "007",
+    "00",
+    "-007",
+    "02134",
+    "0123.45",
+    "01234567890",
+    "0001.0001.000001",
     "192.168.1.10",
     "2.10.1",
     "555.123.4567",
@@ -200,15 +248,33 @@ describe("inferCellType", () => {
     "€1.234,56",
     "₹1,23,456",
     "$1.2.3",
+    "4111111111111111",
+    "12345678901234567890",
+    "1,234,567,890,123,456",
+    "$1234567890123456",
+    "-9007199254740993",
     "$192.168.1.10",
     "$1,23",
-    "-$5",
+    "-$-5",
+    "($-5)",
+    "(-5)",
+    "--5",
+    "- 5",
+    "+5",
+    "+15551234567",
+    "(007)",
+    "()",
+    "($)",
+    "(5",
+    "5)",
+    "$5 €",
+    "1.234,56 €",
+    "($1234567890123456)",
     "$",
     "12.",
     ".5",
     "1e5",
     "0x1A",
-    "-5%",
     "5 %",
     "Infinity",
     "NaN",
@@ -248,6 +314,43 @@ describe("inferCellType", () => {
       expect(result.getTime()).toBe(new Date(2024, 2, 15).getTime());
     }
   );
+
+  test("reads an ambiguous slash date as MM/DD", () => {
+    expect(inferCellType("05/03/2024").getTime()).toBe(
+      new Date(2024, 4, 3).getTime()
+    );
+  });
+
+  test.each(["13/03/2024", "13-03-2024"])(
+    "reads %j as DD/MM when the first part can only be a day",
+    (input) => {
+      expect(inferCellType(input).getTime()).toBe(
+        new Date(2024, 2, 13).getTime()
+      );
+    }
+  );
+
+  test("converts a leap day", () => {
+    expect(inferCellType("2024-02-29").toISOString()).toBe(
+      "2024-02-29T00:00:00.000Z"
+    );
+    expect(inferCellType("02/29/2024").getTime()).toBe(
+      new Date(2024, 1, 29).getTime()
+    );
+  });
+
+  test.each([
+    "2024-02-31",
+    "2023-02-29",
+    "2024/02/31",
+    "02/31/2024",
+    "02-31-2024",
+    "31/02/2024",
+    "00/10/2024",
+    "2024-00-10",
+  ])("keeps the impossible date %j as text", (input) => {
+    expect(inferCellType(input)).toBe(input);
+  });
 
   test.each(["2024-13-45", "99/99/9999", "2024-3-15", "15 March 2024"])(
     "keeps the invalid or unrecognised date %j as text",

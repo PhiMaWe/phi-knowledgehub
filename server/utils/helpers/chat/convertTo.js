@@ -94,17 +94,14 @@ async function prepareChatsForExport(format = "jsonl", chatType = "workspace") {
           workspace: chat.embed_config
             ? chat.embed_config.workspace.name
             : "unknown workspace",
+          rating: chat.feedbackScore ? "GOOD" : "--",
         };
       }
 
       return {
         ...baseData,
         workspace: chat.workspace ? chat.workspace.name : "unknown workspace",
-        username: chat.user
-          ? chat.user.username
-          : chat.api_session_id !== null
-            ? "API"
-            : "unknown user",
+        username: chat.user?.username ?? null,
         rating:
           chat.feedbackScore === null
             ? "--"
@@ -233,6 +230,8 @@ const exportMap = {
 
 function escapeCsv(str) {
   if (str === null || str === undefined) return '""';
+  // Prefix formula-leading characters so spreadsheets treat the cell as text (CWE-1236).
+  if (/^[=+\-@\t\r]/.test(str)) str = `'${str}`;
   return `"${str.replace(/"/g, '""').replace(/\n/g, " ")}"`;
 }
 

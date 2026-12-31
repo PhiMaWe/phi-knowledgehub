@@ -81,18 +81,19 @@ class LlmmanProvider extends InheritMultiple([Provider, UnTooled]) {
    * @returns {Promise<string|null>} The completion.
    */
   async #handleFunctionCallChat({ messages = [] }) {
-    await LlmmanLLM.cacheContextWindows();
+    await LlmmanLLM.contextWindows.ensure(this.model);
     const response = await this.client.chat({
       model: this.model,
       keep_alive: this.keepAlive,
       messages,
       options: this.queryOptions,
     });
+    this.watchTokenLimit(response);
     return response?.message?.content || null;
   }
 
   async #handleFunctionCallStream({ messages = [] }) {
-    await LlmmanLLM.cacheContextWindows();
+    await LlmmanLLM.contextWindows.ensure(this.model);
     return await this.client.chat({
       model: this.model,
       keep_alive: this.keepAlive,
@@ -212,11 +213,11 @@ class LlmmanProvider extends InheritMultiple([Provider, UnTooled]) {
     if (history[history.length - 1].role !== "user") return null;
 
     const msgUUID = v4();
-    let token = "";
     let textResponse = "";
     let reasoningText = "";
     const historyMessages = this.buildToolCallMessages(history, functions);
     const stream = await chatCb({ messages: historyMessages });
+    this.watchTokenLimit(stream);
 
     eventHandler?.("reportStreamEvent", {
       type: "statusResponse",
@@ -229,6 +230,7 @@ class LlmmanProvider extends InheritMultiple([Provider, UnTooled]) {
 
       const content = chunk.message?.content;
       const reasoningToken = chunk.message?.thinking;
+      let token = "";
       if (reasoningToken) {
         if (reasoningText.length === 0) {
           reasoningText = `Thinking:\n\n${reasoningToken}`;
@@ -247,6 +249,8 @@ class LlmmanProvider extends InheritMultiple([Provider, UnTooled]) {
         textResponse += content;
       }
 
+      if (!token) continue;
+
       eventHandler?.("reportStreamEvent", {
         type: "statusResponse",
         uuid: msgUUID,
@@ -254,7 +258,7 @@ class LlmmanProvider extends InheritMultiple([Provider, UnTooled]) {
       });
     }
 
-    const call = safeJsonParse(textResponse, null);
+    const call = this.parseFuncCall(textResponse);
     if (call === null)
       return { toolCall: null, text: textResponse, uuid: msgUUID }; // failed to parse, so must be regular text response.
 
@@ -311,7 +315,7 @@ class LlmmanProvider extends InheritMultiple([Provider, UnTooled]) {
         "LlmmanProvider.stream (tooled) - will process this chat completion."
       );
       this.resetUsage();
-      await LlmmanLLM.cacheContextWindows();
+      await LlmmanLLM.contextWindows.ensure(this.model);
       const msgUUID = v4();
       const formattedMessages = this.#formatMessagesForApiTools(messages);
       const tools = formatFunctionsToTools(functions);
@@ -324,6 +328,7 @@ class LlmmanProvider extends InheritMultiple([Provider, UnTooled]) {
         stream: true,
         options: this.queryOptions,
       });
+      this.watchTokenLimit(stream);
 
       let textResponse = "";
       let toolCalls = null;
@@ -449,16 +454,17 @@ class LlmmanProvider extends InheritMultiple([Provider, UnTooled]) {
         const msgUUID = v4();
         completion = { content: "" };
         let reasoningText = "";
-        let token = "";
         const stream = await this.#handleFunctionCallStream({
           messages: this.cleanMsgs(messages),
         });
+        this.watchTokenLimit(stream);
 
         for await (const chunk of stream) {
           if (!chunk.hasOwnProperty("message")) continue;
 
           const content = chunk.message?.content;
           const reasoningToken = chunk.message?.thinking;
+          let token = "";
           if (reasoningToken) {
             if (reasoningText.length === 0) {
               reasoningText = `<think>${reasoningToken}`;
@@ -476,6 +482,7 @@ class LlmmanProvider extends InheritMultiple([Provider, UnTooled]) {
             }
           }
 
+          if (!token) continue;
           completion.content += token;
           eventHandler?.("reportStreamEvent", {
             type: "textResponseChunk",
@@ -508,7 +515,7 @@ class LlmmanProvider extends InheritMultiple([Provider, UnTooled]) {
 
     if (useNative) {
       this.resetUsage();
-      await LlmmanLLM.cacheContextWindows();
+      await LlmmanLLM.contextWindows.ensure(this.model);
       const formattedMessages = this.#formatMessagesForApiTools(messages);
       const tools = formatFunctionsToTools(functions);
 
@@ -519,6 +526,7 @@ class LlmmanProvider extends InheritMultiple([Provider, UnTooled]) {
         ...(tools.length > 0 ? { tools } : {}),
         options: this.queryOptions,
       });
+      this.watchTokenLimit(response);
 
       // Record usage (the Ollama API reports prompt_eval_count/eval_count)
       this.recordUsage({

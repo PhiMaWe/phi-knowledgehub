@@ -120,6 +120,7 @@ const TRANSLATIONS = {
     "scheduled-jobs": "Planuojami darbai",
     "model-router": "Modelio maršrutizatorius",
     "image-generation": "Vaizdų kūrimas",
+    roles: "Vaidmenys",
   },
   login: {
     "multi-user": {
@@ -300,6 +301,10 @@ const TRANSLATIONS = {
         max: "Maksimalios",
       },
     },
+    token_limit_reached:
+      "Atsakymas pasiekė maksimalų išvesties žetonų limitą. Padidinkite modelio maksimalų išvesties žetonų skaičių, kad būtų galimi ilgesni atsakymai.",
+    no_response: "Modelis nesugebėjo atsakyti.",
+    agent_session_exited: "Jūs baigėte agento seansą.",
   },
   "vector-workspace": {
     identifier: "Vektorių duomenų bazės identifikatorius",
@@ -780,6 +785,8 @@ const TRANSLATIONS = {
         title: "Sukurti vaizdus",
         description:
           "Leiskite agentui generuoti vaizdus iš pokalbio arba redaguoti pokalbio metu pridedamus vaizdus, naudodami jūsų konfiguruotą vaizdų generavimo paslaugą.",
+        noProvider:
+          "Nenustatytas joks vaizdų generavimo teikėjas, todėl šis įgūdis nepavyks, kai agentas jį naudos. Pirmiausia <a>nustatykite teikėją</a>.",
       },
     },
     mcp: {
@@ -855,6 +862,12 @@ const TRANSLATIONS = {
       title: "Prekės ženklas",
       description:
         "Pritaikykite savo AnythingLLM instanciją naudodami savo prekės ženklą.",
+      tabs: {
+        identity: "Identitetas",
+        colors: "Spalvos",
+        sidebar: "Šoninė juosta",
+        browser: "Naršyklė",
+      },
     },
     chat: {
       title: "Pokalbiai",
@@ -937,6 +950,36 @@ const TRANSLATIONS = {
         description:
           "Išjunkite automatinį skryptą į apačią, kai gaunamos naujos žinios.",
       },
+      palette: {
+        title: "Spalvų paleta",
+        description:
+          "Pasirinkite spalvų paletę. Ji tinka tiek šviesiam, tiek tamsiam režimui.",
+        enforced:
+          "Jūsų administratorius nustatė šios instancijos spalvų paletę.",
+        "default-badge": "Numatytasis",
+      },
+      "instance-palettes": {
+        title: "Spalvų paletės",
+        description:
+          "Spustelėkite paletę, kad ji taptų numatytąja visiems šios instancijos naudotojams. Pasirinktines paletes sudaro pagrindinė spalva, kuria nuspalvinamas fonas, šoninė juosta ir turinys, ir akcento spalva mygtukams bei nuorodoms.",
+        new: "Nauja spalvų paleta",
+        edit: "Redaguoti paletę",
+        delete: "Ištrinti paletę",
+        name: "Paletės pavadinimas",
+        "name-required": "Pavadinkite paletę.",
+        colors: {
+          main: "Pagrindinė spalva",
+          accent: "Akcento spalva",
+        },
+        "preview-note":
+          "Pakeitimai peržiūrimi visoje programoje ir išsaugomi spustelėjus „Atlikta“.",
+        done: "Atlikta",
+        cancel: "Atšaukti",
+        enforce: "Taikyti numatytąją paletę",
+        "enforce-description":
+          "Visi šios instancijos naudotojai naudoja numatytąją paletę ir negali jos pakeisti.",
+        "save-failed": "Nepavyko išsaugoti spalvų palečių: {{error}}",
+      },
     },
   },
   api: {
@@ -963,6 +1006,34 @@ const TRANSLATIONS = {
         helper:
           "Neprivaloma. Naudokite aiškų pavadinimą, kad vėliau lengvai atpažintumėte šį raktą.",
       },
+      editTitle: "Redaguoti API rakto teises",
+      save: "Išsaugoti",
+      scope: {
+        label: "Teisės",
+        helper: {
+          full: "Gali pasiekti ir valdyti viską šiame egzemplioriuje.",
+          chat: "Kalbėtis su darbo sritimis ir gijose, pradėti naujas gijas ir skaityti pokalbių istoriją.",
+          workspace:
+            "Atnaujinti arba ištrinti darbo sritis, jų įterptus dokumentus ir gijas. Pokalbiams reikia teisės „Pokalbiai“.",
+          documents:
+            "Įkelti, skaityti ir tvarkyti dokumentus bendroje dokumentų saugykloje. Raktas, apribotas konkrečiomis darbo sritimis, gali įkelti tik į tas darbo sritis.",
+          openai:
+            "Naudoti su OpenAI suderinamus galinius taškus, įskaitant Chat completions su rakto darbo sritimis.",
+          embeds: "Valdyti pokalbių įskiepius ir skaityti jų pokalbius.",
+          mcp: "Rodyti, paleisti, sustabdyti ir pašalinti MCP serverius bei įjungti ar išjungti jų įrankius. Serveriui pridėti ar redaguoti reikia „Visiškos prieigos“.",
+          users:
+            "Valdyti vartotojus, kvietimus ir narystę darbo srityse. Negali kurti ar keisti administratorių.",
+          sso: "Išduoti prisijungimo žetonus, su kuriais galima prisijungti kaip bet kuris vartotojas, įskaitant administratorius. Laikykite šį raktą visiškos prieigos raktu.",
+        },
+      },
+      workspaces: {
+        label: "Apriboti konkrečiomis darbo sritimis",
+        placeholder: "Pasirinkite darbo sritis",
+        empty: "Darbo sričių nerasta",
+        helper: "Jei neapribota, rakto teisės galioja visoms darbo sritims.",
+        instanceWide:
+          "Šios teisės veikia visą egzempliorių ir neapsiriboja pasirinktomis darbo sritimis: {{scopes}}",
+      },
     },
     row: {
       copy: "Kopijuoti API raktą",
@@ -970,12 +1041,27 @@ const TRANSLATIONS = {
       unnamed: "--",
       deleteConfirm:
         "Ar tikrai norite išjungti šį API raktą?\nPo to jo nebebus galima naudoti.\n\nŠio veiksmo atšaukti negalima.",
+      edit: "Redaguoti teises",
+      noScopes: "Teisių nėra",
+      noWorkspaces: "Darbo sričių nėra",
     },
     table: {
       name: "Pavadinimas",
       key: "API raktas",
       by: "Sukūrė",
       created: "Sukurta",
+      scope: "Teisės",
+    },
+    scopes: {
+      full: "Visiška prieiga",
+      chat: "Pokalbiai",
+      workspace: "Darbo sritys",
+      documents: "Dokumentai",
+      openai: "Suderinama su OpenAI",
+      embeds: "Pokalbių įskiepiai",
+      mcp: "MCP serveriai",
+      users: "Vartotojai",
+      sso: "SSO",
     },
   },
   llm: {
@@ -994,6 +1080,11 @@ const TRANSLATIONS = {
           "Jei jūsų diegimas naudoja mąstymo modelį (o1, o1-mini, o3-mini ir kt.), nustatykite „Reasoning“. Priešingu atveju jūsų užklausos gali nepavykti.",
         default: "Numatytasis",
         reasoning: "Mąstymo (Reasoning)",
+        agent_api: "Agento API",
+        agent_api_tooltip:
+          "API, naudojama agento užklausoms. Palikite Chat Completions, nebent jūsų diegimui reikia Responses API (pvz., GPT-6 su įrankiais). Ne visi modeliai ar regionai palaiko Responses API.",
+        chat_completions: "Chat Completions",
+        responses: "Responses API",
       },
     },
   },
@@ -1068,6 +1159,7 @@ const TRANSLATIONS = {
       message: "Žinutė",
       response: "Atsakymas",
       at: "Išsiųsta",
+      feedback: "Atsiliepimai",
     },
   },
   security: {
@@ -1241,10 +1333,6 @@ const TRANSLATIONS = {
     manage: {
       documents: "Dokumentai",
       "data-connectors": "Duomenų jungtys",
-      "desktop-only":
-        "Šių nustatymų keitimas galimas tik kompiuteryje. Norėdami tęsti, prisijunkite prie šio puslapio per savo kompiuterį.",
-      dismiss: "Uždaryti",
-      editing: "Redaguojama",
     },
     directory: {
       "my-documents": "Mano dokumentai",
@@ -1266,6 +1354,23 @@ const TRANSLATIONS = {
       save_embed: "Išsaugoti ir kurti vektorius",
       "search-results_one": "{{count}} rezultatas",
       "search-results_other": "{{count}} rezultatai",
+      "in-workspace": "Darbo zonoje",
+      "upload-files": "Įkelti failus",
+      "add-link": "Įtraukti nuorodą",
+      "selected-count_one": "{{count}} pasirinkta",
+      "selected-count_other": "{{count}} pasirinkta",
+      "move-to-folder": "Perkelkite į katalogą",
+      "ready-to-embed_one": "Failas {{count}} yra pasiruošęs įdiegti.",
+      "ready-to-embed_other": "Failai {{count}} pasiruošę įdiegti",
+      "add-to-queue": "Pridėti į eilę",
+      staged: "Pasirinkite įdiegimo variantą",
+      pinned: "Įtrauktas į viršinį pavadinimą",
+      watching: "Žiūrėti",
+      pin: "Įterpti į darbo srę",
+      unpin: "Ištrink iš darbo vietos",
+      watch: "Budkite dėmesingi pokyčiams",
+      unwatch: "Nutraukite stebėjimą",
+      "remove-from-workspace": "Pašalinti iš darbo vietos",
     },
     upload: {
       "processor-offline": "Dokumentų procesorius nepasiekiamas",
@@ -1331,6 +1436,9 @@ const TRANSLATIONS = {
     },
   },
   chat_window: {
+    loading_chat_history: "Įkeliama pokalbių istorija...",
+    loading_chat_recalling: "Atkuriu mūsų pokalbį...",
+    loading_chat_remembering: "Prisimenu, apie ką kalbėjome...",
     attachments_processing: "Priedai apdorojami. Palaukite...",
     send_message: "Rašyti žinutę",
     attach_file: "Pridėti failą prie šio pokalbio",
@@ -1421,6 +1529,34 @@ const TRANSLATIONS = {
       batch_submit_all: "Siųst viską",
       batch_next: "Toliau",
       answer_skipped: "[naudotojas praleido]",
+      email: {
+        send_title: "Siųsti el. laišką",
+        reply_title: "Siųsti atsakymą",
+        draft_title: "Sukurti juodraštį",
+        draft_reply_title: "Sukurti atsakymo juodraštį",
+        update_draft_title: "Atnaujinti juodraštį",
+        send_draft_title: "Siųsti juodraštį",
+        via_provider: "per {{provider}}",
+        to: "Kam:",
+        subject: "Tema:",
+        add_recipient: "Pridėti gavėją",
+        remove_recipient: "Pašalinti {{email}}",
+        edit: "Redaguoti",
+        done: "Atlikta",
+        deny: "Atmesti",
+        sent_to: "Kam: {{recipients}}",
+        sent: "Išsiųsta",
+        saved_to: "Juodraštis išsaugotas · Kam: {{recipients}}",
+        saved: "Juodraštis išsaugotas",
+        attachment_one: "Priedai: {{count}}",
+        attachment_other: "Priedai: {{count}}",
+        not_sent_denied: "Neišsiųsta · agentui liepta sustoti",
+        not_sent_timeout: "Neišsiųsta · laiku negautas atsakymas",
+        not_saved_denied: "Neišsaugota · agentui liepta sustoti",
+        not_saved_timeout: "Neišsaugota · laiku negautas atsakymas",
+        show_preview: "Rodyti laišką",
+        hide_preview: "Slėpti laišką",
+      },
     },
     custom_skills: "Individualūs įgūdžiai",
     agent_flows: "Agentų srautai",
@@ -1902,7 +2038,7 @@ const TRANSLATIONS = {
       "calculated-no-conditions":
         "Nėra sąlygų – maršrutas į <route>{{route}}</route>",
       "calculated-single-condition":
-        "Jei <prop> yra {{property}} ir </prop>, o {{comparator}} yra <val> ir {{value}}, o </val> yra, tada kelias yra į <route> ir {{route}}",
+        'Jei <prop>{{property}}</prop> {{comparator}} <val>"{{value}}"</val>, nukreipti į <route>{{route}}</route>',
       "calculated-multi-condition":
         "Jei {{quantifier}} yra <cond> ir {{conditions}} yra </cond>, tuomet keliauti į <route> ir {{route}} yra </route>",
       "comparator-contains": "apima",
@@ -2034,6 +2170,181 @@ const TRANSLATIONS = {
       description:
         "Tai gali užtrukti keletą minučių. Ji pasirodys čia, kai bus pasiruošusi.",
       aborted: "Vaizdo kūrimas buvo nutrauktas.",
+    },
+  },
+  roles: {
+    title: "Vaidmenys",
+    description:
+      "Kiekvienas vartotojas turi vieną vaidmenį. Įmontuotų vaidmenų keisti negalima. Pasirinktinis vaidmuo gali pokalbiauti darbo srityse, į kurias pridėti jo vartotojai, ir turi pasirinktas teises. Vaidmenis gali tvarkyti tik administratoriai. Ištrynus pasirinktinį vaidmenį, jo vartotojai grįžta prie standartinio vaidmens.",
+    "new-role": "Naujas vaidmuo",
+    table: {
+      role: "Vaidmuo",
+      permissions: "Teisės",
+      users: "Vartotojai",
+    },
+    "built-in": "Įmontuotas",
+    "chat-only": "Tik pokalbiai.",
+    edit: "Redaguoti",
+    delete: "Ištrinti",
+    "delete-confirm": "Ar tikrai norite ištrinti vaidmenį {{role}}?",
+    "delete-users-note":
+      "Šį vaidmenį turintys vartotojai: {{count}}. Jie taps standartiniais vartotojais.",
+    "delete-irreversible": "Šis veiksmas negrįžtamas.",
+    deleted: "Vaidmuo ištrintas.",
+    builtin: {
+      admin: {
+        label: "Administratorius",
+        summary: "Gali matyti ir atlikti visus veiksmus visoje sistemoje.",
+      },
+      manager: {
+        label: "Vadybininkas",
+        summary:
+          "Turi visas darbo srities ir vartotojų teises. Negali keisti LLM, vektorių duomenų bazės, vektorių modelio ar kitų jungčių.",
+      },
+      default: {
+        label: "Standartinis",
+        summary:
+          "Gali siųsti pokalbius su failų priedais tik į darbo sritis, į kurias yra pridėtas.",
+      },
+    },
+    modal: {
+      "create-title": "Sukurti vaidmenį",
+      "edit-title": "Redaguoti vaidmenį {{role}}",
+      name: "Vaidmens pavadinimas",
+      "name-placeholder": "Dokumentų įkėlėjas",
+      permissions: "Teisės",
+      "permissions-hint":
+        "Šį vaidmenį turintys vartotojai visada gali pokalbiauti darbo srityse, į kurias yra pridėti. Pasirinkite, ką dar jie gali daryti.",
+      error: "Klaida: {{error}}",
+      cancel: "Atšaukti",
+      save: "Išsaugoti vaidmenį",
+      create: "Sukurti vaidmenį",
+    },
+    hint: {
+      title: "Teisės",
+      chat: "Gali siųsti pokalbius darbo srityse, į kurias yra pridėtas.",
+      "no-providers":
+        "Negali keisti LLM, vektorių duomenų bazės, vektorių modelio ar kitų jungčių.",
+    },
+    groups: {
+      workspace: {
+        title: "Darbo sritys ir vartotojai",
+        description:
+          "Vadybininkas turi visas šias teises. Standartinis vartotojas tik prideda failus prie pokalbių.",
+      },
+      system: {
+        title: "Sistemos administravimas",
+        description:
+          "Pagal numatytuosius nustatymus šias teises turi tik administratoriai. Suteikite jas atsargiai.",
+      },
+    },
+    permission: {
+      workspacesViewAll: {
+        title: "Pasiekti visas darbo sritis",
+        description:
+          "Atidaryti bet kurią darbo sritį, nesant jos narys. Be šios teisės vaidmuo pasiekia tik darbo sritis, kuriose vartotojas yra narys, o kitos darbo srities teisės galioja tik ten.",
+      },
+      workspacesCreate: {
+        title: "Kurti darbo sritis",
+        description: "Kurti naujas darbo sritis. Kūrėjas tampa nariu.",
+      },
+      workspacesManage: {
+        title: "Tvarkyti darbo srities nustatymus",
+        description:
+          "Keisti darbo srities nustatymus ir užklausą, iš naujo nustatyti jos vektorių duomenų bazę arba ją ištrinti.",
+      },
+      workspacesMembers: {
+        title: "Tvarkyti darbo srities narius",
+        description: "Pasirinkti, kurie vartotojai priklauso darbo sričiai.",
+      },
+      documentsAttach: {
+        title: "Pridėti failus prie pokalbių",
+        description:
+          "Pridėti failus ir paveikslėlius prie pokalbio. Jie perskaitomi tik tam pokalbiui ir nepridedami prie darbo srities dokumentų. Standartiniai vartotojai turi šią teisę.",
+      },
+      documentsManage: {
+        title: "Valdyti darbo srities dokumentus",
+        description:
+          "Įkelti ir įterpti dokumentus į darbo srities žinių bazę, šalinti juos ir naudoti duomenų jungtis. Dokumentų biblioteka bendra, todėl šis vaidmuo mato visus sistemoje įkeltus dokumentus.",
+      },
+      usersManage: {
+        title: "Tvarkyti vartotojus",
+        description:
+          "Kurti, redaguoti, sustabdyti ir ištrinti vartotojus. Jie gali suteikti tik tokius vaidmenis, kurių teisės neviršija jų pačių, ir niekada negali liesti administratoriaus.",
+      },
+      invitesManage: {
+        title: "Tvarkyti kvietimus",
+        description: "Kurti ir deaktyvuoti kvietimų nuorodas.",
+      },
+      chatsViewAll: {
+        title: "Peržiūrėti visus pokalbius",
+        description:
+          "Peržiūrėti, eksportuoti ir ištrinti visų vartotojų pokalbius.",
+      },
+      customizationManage: {
+        title: "Pritaikyti sistemą",
+        description:
+          "Keisti sistemos pavadinimą, logotipą, poraštės nuorodas ir kitus išvaizdos nustatymus.",
+      },
+      browserExtensionManage: {
+        title: "Naudoti naršyklės plėtinį",
+        description: "Kurti ir naudoti naršyklės plėtinio API raktus.",
+      },
+      localModelsManage: {
+        title: "Tvarkyti įmontuotus modelius",
+        description:
+          "Atsisiųsti ir pašalinti modelius įmontuotam LLM varikliui, kai jis įjungtas.",
+      },
+      aiProvidersManage: {
+        title: "Tvarkyti AI teikėjus",
+        description:
+          "Keisti LLM, vektorių duomenų bazės, vektorių modelio, teksto skaidymo, vaizdų generavimo, balso ir transkripcijos nustatymus bei modelių maršrutizatorius.",
+        warning:
+          "Tai nusprendžia, kur siunčiami visi sistemos pokalbiai ir dokumentai, ir atskleidžia teikėjų nustatymus.",
+      },
+      defaultSystemPromptManage: {
+        title: "Tvarkyti numatytąją sistemos užklausą",
+        description:
+          "Keisti sistemos užklausą, su kuria pradeda naujos darbo sritys.",
+      },
+      promptVariablesManage: {
+        title: "Tvarkyti sistemos užklausų kintamuosius",
+        description:
+          "Kurti, redaguoti ir ištrinti sistemos užklausų kintamuosius.",
+      },
+      agentSkillsManage: {
+        title: "Tvarkyti agento įgūdžius",
+        description:
+          "Įjungti, išjungti ir konfigūruoti agento įgūdžius sistemai, taip pat tvarkyti agentų srautus, MCP serverius ir importuotus įgūdžius.",
+        warning:
+          "MCP serveriai ir importuoti įgūdžiai vykdo kodą serveryje, todėl tai beveik administratoriaus prieiga.",
+      },
+      communityHubManage: {
+        title: "Naudoti Community Hub",
+        description:
+          "Prijungti sistemą prie Community Hub ir importuoti arba skelbti elementus.",
+        warning: "Importuoti agento įgūdžiai vykdo kodą serveryje.",
+      },
+      embedsManage: {
+        title: "Tvarkyti pokalbių įskiepius",
+        description:
+          "Kurti, redaguoti ir ištrinti pokalbių įskiepių valdiklius bet kuriai darbo sričiai, taip pat peržiūrėti ir eksportuoti jų pokalbius.",
+      },
+      eventLogsManage: {
+        title: "Peržiūrėti įvykių žurnalus",
+        description: "Peržiūrėti ir išvalyti sistemos įvykių žurnalus.",
+      },
+      apiKeysManage: {
+        title: "Tvarkyti programuotojų API raktus",
+        description: "Kurti ir ištrinti programuotojų API raktus.",
+        warning:
+          "Programuotojų API raktas gali viską, ką gali administratorius, įskaitant administratorių kūrimą.",
+      },
+      mobileManage: {
+        title: "Tvarkyti AnythingLLM mobiliesiems",
+        description:
+          "Susieti ir pašalinti AnythingLLM mobiliuosius įrenginius. Susietas įrenginys veikia kaip vartotojas, kuris jį susiejo.",
+      },
     },
   },
 };

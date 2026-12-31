@@ -32,6 +32,15 @@ const NO_SYSTEM_PROMPT_MODELS = [
 ];
 
 class GeminiLLM {
+  /**
+   * Whether the model supports the temperature parameter at all. Newer Gemini
+   * models ignore or reject it, so it is never sent.
+   * @returns {boolean}
+   */
+  static modelSupportsTemperature() {
+    return false;
+  }
+
   constructor(embedder = null, modelPreference = null) {
     if (!process.env.GEMINI_API_KEY)
       throw new Error("No Gemini API key was set.");
@@ -41,7 +50,7 @@ class GeminiLLM {
     this.model =
       modelPreference ||
       process.env.GEMINI_LLM_MODEL_PREF ||
-      "gemini-2.0-flash-lite";
+      "gemini-3.1-flash-lite";
 
     const isExperimental = this.isExperimentalModel(this.model);
     this.openai = new OpenAIApi({
@@ -50,6 +59,11 @@ class GeminiLLM {
       baseURL: "https://generativelanguage.googleapis.com/v1beta/openai/",
     });
 
+    if (!fs.existsSync(cacheFolder))
+      fs.mkdirSync(cacheFolder, { recursive: true });
+    this.cacheModelPath = path.resolve(cacheFolder, "models.json");
+    this.cacheAtPath = path.resolve(cacheFolder, ".cached_at");
+
     this.limits = {
       history: this.promptWindowLimit() * 0.15,
       system: this.promptWindowLimit() * 0.15,
@@ -57,11 +71,6 @@ class GeminiLLM {
     };
 
     this.embedder = embedder ?? new NativeEmbedder();
-
-    if (!fs.existsSync(cacheFolder))
-      fs.mkdirSync(cacheFolder, { recursive: true });
-    this.cacheModelPath = path.resolve(cacheFolder, "models.json");
-    this.cacheAtPath = path.resolve(cacheFolder, ".cached_at");
     this.#log(
       `Initialized with model: ${this.model} ${isExperimental ? "[Experimental v1beta]" : "[Stable v1]"} - ctx: ${this.promptWindowLimit()}`
     );

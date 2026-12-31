@@ -389,17 +389,31 @@ const Workspace = {
         return false;
       });
   },
-  ttsMessage: async function (slug, chatId) {
+  /**
+   * Fetch the audio for a chat message.
+   * @param {string} slug
+   * @param {number} chatId
+   * @param {AbortSignal} [signal]
+   * @returns {Promise<{url: string}|{stream: ReadableStream, sampleRate: number}|null>}
+   * an object URL for a finished file, or a stream of raw PCM while it is generated
+   */
+  ttsMessage: async function (slug, chatId, signal = null) {
     return await fetch(`${API_BASE}/workspace/${slug}/tts/${chatId}`, {
       method: "GET",
       cache: "no-cache",
       headers: baseHeaders(),
+      signal,
     })
-      .then((res) => {
-        if (res.ok && res.status !== 204) return res.blob();
-        throw new Error("Failed to fetch TTS.");
+      .then(async (res) => {
+        if (!res.ok || res.status === 204)
+          throw new Error("Failed to fetch TTS.");
+        const type = res.headers.get("Content-Type") || "";
+        if (type.startsWith("audio/pcm")) {
+          const sampleRate = Number(/rate=(\d+)/.exec(type)?.[1]) || 24000;
+          return { stream: res.body, sampleRate };
+        }
+        return { url: URL.createObjectURL(await res.blob()) };
       })
-      .then((blob) => (blob ? URL.createObjectURL(blob) : null))
       .catch(() => {
         return null;
       });
@@ -504,6 +518,22 @@ const Workspace = {
 
     const data = await response.json();
     return { response, data };
+  },
+
+  /**
+   * Moves parsed files into custom-documents so they can be queued for embedding.
+   * @param {string} slug - workspace slug
+   * @param {number[]} fileIds - parsed file ids
+   * @returns {Promise<{locations: (string|null)[]}>} document locations index-aligned with fileIds, null if the move failed
+   */
+  moveParsedFiles: async function (slug, fileIds = []) {
+    return fetch(`${API_BASE}/workspace/${slug}/move-parsed-files`, {
+      method: "POST",
+      body: JSON.stringify({ fileIds }),
+      headers: baseHeaders(),
+    })
+      .then((res) => res.json())
+      .catch(() => ({ locations: fileIds.map(() => null) }));
   },
 
   /**

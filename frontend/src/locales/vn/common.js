@@ -114,6 +114,7 @@ const TRANSLATIONS = {
     "scheduled-jobs": "Công việc theo lịch trình",
     "model-router": "Router mẫu",
     "image-generation": "Tạo ảnh",
+    roles: "Vai trò",
   },
   login: {
     "multi-user": {
@@ -257,6 +258,10 @@ const TRANSLATIONS = {
         max: "Tối đa",
       },
     },
+    token_limit_reached:
+      "Câu trả lời đã đạt đến giới hạn số lượng token tối đa. Tăng giới hạn số lượng token tối đa cho mô hình để cho phép câu trả lời dài hơn.",
+    no_response: "Mô hình không thể phản hồi.",
+    agent_session_exited: "Bạn đã kết thúc phiên tác tử.",
   },
   "vector-workspace": {
     identifier: "Định danh cơ sở dữ liệu vector",
@@ -736,6 +741,8 @@ const TRANSLATIONS = {
         title: "Tạo hình ảnh",
         description:
           "Cho phép đại lý tạo ảnh từ cuộc trò chuyện hoặc chỉnh sửa ảnh đính kèm trong cuộc trò chuyện bằng cách sử dụng nhà cung cấp dịch vụ tạo ảnh đã được cấu hình.",
+        noProvider:
+          "Chưa thiết lập nhà cung cấp tạo hình ảnh, vì vậy kỹ năng này sẽ lỗi khi tác tử sử dụng. Hãy <a>thiết lập nhà cung cấp</a> trước.",
       },
     },
     mcp: {
@@ -826,6 +833,36 @@ const TRANSLATIONS = {
         helper:
           "Tùy chọn. Hãy dùng tên dễ nhận biết để bạn có thể xác định khóa này sau này.",
       },
+      editTitle: "Chỉnh sửa phạm vi quyền của khóa API",
+      save: "Lưu",
+      scope: {
+        label: "Phạm vi quyền",
+        helper: {
+          full: "Có thể truy cập và quản lý mọi thứ trên phiên bản này.",
+          chat: "Trò chuyện với không gian làm việc và trong các luồng, tạo luồng mới và đọc lịch sử trò chuyện.",
+          workspace:
+            'Cập nhật hoặc xóa không gian làm việc, tài liệu đã nhúng và các luồng của chúng. Để trò chuyện cần quyền "Trò chuyện".',
+          documents:
+            "Tải lên, đọc và sắp xếp tài liệu trong kho tài liệu dùng chung. Khóa bị giới hạn ở một số không gian làm việc chỉ có thể tải lên các không gian làm việc đó.",
+          openai:
+            "Dùng các endpoint tương thích OpenAI, bao gồm Chat completions với các không gian làm việc của khóa.",
+          embeds:
+            "Quản lý nhúng hội thoại và đọc các cuộc trò chuyện của chúng.",
+          mcp: 'Liệt kê, khởi động, dừng và gỡ máy chủ MCP, đồng thời bật hoặc tắt công cụ của chúng. Thêm hoặc sửa máy chủ cần "Toàn quyền truy cập".',
+          users:
+            "Quản lý người dùng, lời mời và thành viên của không gian làm việc. Không thể tạo hoặc thay đổi quản trị viên.",
+          sso: "Cấp token đăng nhập cho phép đăng nhập với tư cách bất kỳ người dùng nào, kể cả quản trị viên. Hãy coi khóa này như khóa có toàn quyền truy cập.",
+        },
+      },
+      workspaces: {
+        label: "Giới hạn ở một số không gian làm việc",
+        placeholder: "Chọn không gian làm việc",
+        empty: "Không tìm thấy không gian làm việc",
+        helper:
+          "Khi không giới hạn, phạm vi quyền của khóa áp dụng cho mọi không gian làm việc.",
+        instanceWide:
+          "Các phạm vi quyền này tác động lên toàn bộ phiên bản và không bị giới hạn ở các không gian làm việc đã chọn: {{scopes}}",
+      },
     },
     row: {
       copy: "Sao chép khóa API",
@@ -833,12 +870,27 @@ const TRANSLATIONS = {
       unnamed: "--",
       deleteConfirm:
         "Bạn có chắc muốn vô hiệu hóa khóa API này không?\nSau đó khóa sẽ không thể sử dụng được nữa.\n\nHành động này không thể hoàn tác.",
+      edit: "Chỉnh sửa phạm vi quyền",
+      noScopes: "Không có phạm vi quyền",
+      noWorkspaces: "Không có không gian làm việc",
     },
     table: {
       name: "Tên",
       key: "Khóa API",
       by: "Tạo bởi",
       created: "Ngày tạo",
+      scope: "Phạm vi quyền",
+    },
+    scopes: {
+      full: "Toàn quyền truy cập",
+      chat: "Trò chuyện",
+      workspace: "Không gian làm việc",
+      documents: "Tài liệu",
+      openai: "Tương thích OpenAI",
+      embeds: "Nhúng hội thoại",
+      mcp: "Máy chủ MCP",
+      users: "Người dùng",
+      sso: "SSO",
     },
   },
   llm: {
@@ -855,6 +907,11 @@ const TRANSLATIONS = {
         model_type: "Loại Mô hình",
         default: "Mặc định",
         reasoning: "Lý luận",
+        agent_api: "API của tác tử",
+        agent_api_tooltip:
+          "API được dùng cho các lệnh gọi tác tử. Hãy giữ Chat Completions trừ khi bản triển khai của bạn yêu cầu Responses API (ví dụ: GPT-6 có công cụ). Không phải mô hình hoặc khu vực nào cũng hỗ trợ Responses API.",
+        chat_completions: "Chat Completions",
+        responses: "Responses API",
         model_type_tooltip:
           'Nếu triển khai của bạn sử dụng mô hình lý luận (o1, o1-mini, o3-mini, v.v.), hãy đặt thành "Lý luận". Nếu không, yêu cầu trò chuyện của bạn có thể thất bại.',
       },
@@ -931,6 +988,7 @@ const TRANSLATIONS = {
       message: "Tin nhắn",
       response: "Phản hồi",
       at: "Gửi lúc",
+      feedback: "Phản hồi",
     },
   },
   event: {
@@ -1069,10 +1127,6 @@ const TRANSLATIONS = {
     manage: {
       documents: "Tài liệu",
       "data-connectors": "Trình kết nối Dữ liệu",
-      "desktop-only":
-        "Chỉnh sửa các cài đặt này chỉ có sẵn trên thiết bị máy tính để bàn. Vui lòng truy cập trang này trên máy tính để bàn của bạn để tiếp tục.",
-      dismiss: "Đóng",
-      editing: "Đang chỉnh sửa",
     },
     directory: {
       "my-documents": "Tài liệu của tôi",
@@ -1094,6 +1148,23 @@ const TRANSLATIONS = {
       "total-documents_other": "{{count}}",
       "search-results_one": "Kết quả {{count}}",
       "search-results_other": "Kết quả {{count}}",
+      "in-workspace": "Trong không gian làm việc",
+      "upload-files": "Tải lên tệp",
+      "add-link": "Thêm liên kết",
+      "selected-count_one": "{{count}} đã được chọn",
+      "selected-count_other": "{{count}} đã được chọn",
+      "move-to-folder": "Di chuyển đến thư mục",
+      "ready-to-embed_one": "Tệp {{count}} đã sẵn sàng để tích hợp.",
+      "ready-to-embed_other": "Các tệp {{count}} đã sẵn sàng để tích hợp",
+      "add-to-queue": "Thêm vào danh sách",
+      staged: "Chuẩn bị để tích hợp",
+      pinned: "Đánh dấu",
+      watching: "Xem",
+      pin: "Gắn vào không gian làm việc",
+      unpin: "Loại bỏ khỏi không gian làm việc",
+      watch: "Hãy theo dõi các thay đổi",
+      unwatch: "Dừng việc theo dõi các thay đổi.",
+      "remove-from-workspace": "Tháo ra khỏi khu vực làm việc",
     },
     upload: {
       "processor-offline": "Trình xử lý Tài liệu Không khả dụng",
@@ -1171,6 +1242,9 @@ const TRANSLATIONS = {
     },
   },
   chat_window: {
+    loading_chat_history: "Đang tải lịch sử trò chuyện...",
+    loading_chat_recalling: "Đang khôi phục cuộc trò chuyện của chúng ta...",
+    loading_chat_remembering: "Đang nhớ lại những gì chúng ta đã nói...",
     send_message: "Gửi tin nhắn",
     attach_file: "Đính kèm tệp vào cuộc trò chuyện này",
     text_size: "Thay đổi kích thước văn bản.",
@@ -1260,6 +1334,34 @@ const TRANSLATIONS = {
       batch_submit_all: "Gửi tất cả",
       batch_next: "Tiếp theo",
       answer_skipped: "[người dùng bỏ qua]",
+      email: {
+        send_title: "Gửi email",
+        reply_title: "Gửi trả lời",
+        draft_title: "Tạo bản nháp",
+        draft_reply_title: "Tạo bản nháp trả lời",
+        update_draft_title: "Cập nhật bản nháp",
+        send_draft_title: "Gửi bản nháp",
+        via_provider: "qua {{provider}}",
+        to: "Đến:",
+        subject: "Chủ đề:",
+        add_recipient: "Thêm người nhận",
+        remove_recipient: "Xóa {{email}}",
+        edit: "Chỉnh sửa",
+        done: "Xong",
+        deny: "Từ chối",
+        sent_to: "Đến {{recipients}}",
+        sent: "Đã gửi",
+        saved_to: "Đã lưu bản nháp · Đến {{recipients}}",
+        saved: "Đã lưu bản nháp",
+        attachment_one: "{{count}} tệp đính kèm",
+        attachment_other: "{{count}} tệp đính kèm",
+        not_sent_denied: "Chưa gửi · tác tử đã được yêu cầu dừng",
+        not_sent_timeout: "Chưa gửi · không phản hồi kịp thời",
+        not_saved_denied: "Chưa lưu · tác tử đã được yêu cầu dừng",
+        not_saved_timeout: "Chưa lưu · không phản hồi kịp thời",
+        show_preview: "Hiện email",
+        hide_preview: "Ẩn email",
+      },
     },
     custom_skills: "Kỹ năng tùy chỉnh",
     agent_flows: "Dòng chảy của đại lý",
@@ -1353,6 +1455,12 @@ const TRANSLATIONS = {
       title: "Thương hiệu & Nhãn trắng",
       description:
         "Nhãn trắng phiên bản AnythingLLM của bạn với thương hiệu tùy chỉnh.",
+      tabs: {
+        identity: "Nhận diện",
+        colors: "Màu sắc",
+        sidebar: "Thanh bên",
+        browser: "Trình duyệt",
+      },
     },
     chat: {
       title: "Trò chuyện",
@@ -1434,6 +1542,36 @@ const TRANSLATIONS = {
         title: "Tắt tính năng cuộn tự động",
         description:
           "Tắt tính năng tự động cuộn xuống cuối cuộc trò chuyện khi nhận được tin nhắn mới.",
+      },
+      palette: {
+        title: "Bảng màu",
+        description:
+          "Chọn một bảng màu. Bảng màu này áp dụng cho cả chế độ sáng và chế độ tối.",
+        enforced:
+          "Quản trị viên của bạn đã thiết lập bảng màu cho phiên bản này.",
+        "default-badge": "Mặc định",
+      },
+      "instance-palettes": {
+        title: "Bảng màu",
+        description:
+          "Nhấn vào một bảng màu để làm nó trở thành bảng màu mặc định cho tất cả người dùng trên phiên bản này. Bảng màu tùy chỉnh bao gồm một màu chủ đạo, làm thay đổi màu sắc của nền, thanh bên và nội dung, cũng như một màu nhấn cho các nút và liên kết.",
+        new: "Bảng màu mới",
+        edit: "Chỉnh sửa bảng màu",
+        delete: "Xóa bảng màu",
+        name: "Tên bảng màu",
+        "name-required": "Đặt tên cho bảng màu.",
+        colors: {
+          main: "Màu chủ đạo",
+          accent: "Màu nhấn",
+        },
+        "preview-note":
+          'Hiển thị các thay đổi trên toàn ứng dụng và lưu lại khi bạn nhấp vào nút "Hoàn thành".',
+        done: "Hoàn thành",
+        cancel: "Hủy",
+        enforce: "Áp dụng bảng màu mặc định",
+        "enforce-description":
+          "Trên phiên bản này, tất cả người dùng đều sử dụng bảng màu mặc định và không thể thay đổi nó.",
+        "save-failed": "Không thể lưu bảng màu: {{error}}",
       },
     },
   },
@@ -1895,9 +2033,9 @@ const TRANSLATIONS = {
       "calculated-no-conditions":
         "Không có điều kiện – đường đi đến <route>{{route}}</route>",
       "calculated-single-condition":
-        'Nếu <prop> có {{property}} và </prop> thì {{comparator}} và <val> "{{value}}" và </val>, thì điều hướng đến <route> {{route}} và </route>',
+        'Nếu <prop>{{property}}</prop> {{comparator}} <val>"{{value}}"</val> thì chuyển hướng đến <route>{{route}}</route>',
       "calculated-multi-condition":
-        "Nếu {{quantifier}} thuộc loại <cond> và </cond>, thì đường đi sẽ là <route> và {{route}} </route>",
+        "Nếu {{quantifier}} trong <cond>{{conditions}}</cond> thỏa mãn, thì chuyển hướng đến <route>{{route}}</route>",
       "comparator-contains": "chứa",
       "comparator-matches": "trận đấu",
       "comparator-between": "giữa",
@@ -2028,6 +2166,180 @@ const TRANSLATIONS = {
       description:
         "Quá trình này có thể mất một khoảng thời gian. Nội dung sẽ hiển thị ngay khi hoàn thành.",
       aborted: "Việc tạo hình ảnh đã bị hủy bỏ.",
+    },
+  },
+  roles: {
+    title: "Vai trò",
+    description:
+      "Mỗi người dùng có một vai trò. Các vai trò tích hợp sẵn không thể thay đổi. Vai trò tùy chỉnh có thể trò chuyện trong các Không gian làm việc mà người dùng của vai trò đó được thêm vào, cùng với các quyền bạn chọn. Chỉ quản trị viên mới có thể quản lý vai trò. Xóa một vai trò tùy chỉnh sẽ chuyển người dùng của vai trò đó về vai trò Mặc định.",
+    "new-role": "Vai trò mới",
+    table: {
+      role: "Vai trò",
+      permissions: "Quyền",
+      users: "Người dùng",
+    },
+    "built-in": "Tích hợp sẵn",
+    "chat-only": "Chỉ trò chuyện.",
+    edit: "Chỉnh sửa",
+    delete: "Xóa",
+    "delete-confirm": "Bạn có chắc chắn muốn xóa vai trò {{role}} không?",
+    "delete-users-note":
+      "Người dùng có vai trò này: {{count}}. Họ sẽ trở thành người dùng Mặc định.",
+    "delete-irreversible": "Hành động này không thể hoàn tác.",
+    deleted: "Đã xóa vai trò.",
+    builtin: {
+      admin: {
+        label: "Quản trị viên",
+        summary: "Có thể xem và thực hiện mọi thứ trong toàn hệ thống.",
+      },
+      manager: {
+        label: "Quản lý",
+        summary:
+          "Có mọi quyền về Không gian làm việc và người dùng. Không thể thay đổi kết nối LLM, vectorDB, embedding hoặc các kết nối khác.",
+      },
+      default: {
+        label: "Mặc định",
+        summary:
+          "Chỉ có thể gửi tin nhắn trò chuyện, kèm tệp đính kèm, trong các Không gian làm việc mà họ được thêm vào.",
+      },
+    },
+    modal: {
+      "create-title": "Tạo vai trò",
+      "edit-title": "Chỉnh sửa vai trò {{role}}",
+      name: "Tên vai trò",
+      "name-placeholder": "Người tải lên tài liệu",
+      permissions: "Quyền",
+      "permissions-hint":
+        "Người dùng có vai trò này luôn có thể trò chuyện trong các Không gian làm việc mà họ được thêm vào. Chọn những gì họ còn được phép làm.",
+      error: "Lỗi: {{error}}",
+      cancel: "Hủy",
+      save: "Lưu vai trò",
+      create: "Tạo vai trò",
+    },
+    hint: {
+      title: "Quyền",
+      chat: "Có thể gửi tin nhắn trò chuyện trong các Không gian làm việc mà họ được thêm vào.",
+      "no-providers":
+        "Không thể thay đổi kết nối LLM, vectorDB, embedding hoặc các kết nối khác.",
+    },
+    groups: {
+      workspace: {
+        title: "Không gian làm việc và người dùng",
+        description:
+          "Quản lý có tất cả các quyền này. Người dùng Mặc định chỉ đính kèm tệp vào trò chuyện.",
+      },
+      system: {
+        title: "Quản trị hệ thống",
+        description:
+          "Mặc định chỉ quản trị viên có các quyền này. Hãy cấp phát cẩn thận.",
+      },
+    },
+    permission: {
+      workspacesViewAll: {
+        title: "Truy cập mọi Không gian làm việc",
+        description:
+          "Mở mọi Không gian làm việc mà không cần được thêm vào. Nếu không có quyền này, vai trò chỉ truy cập được các Không gian làm việc mà người dùng là thành viên, và các quyền Không gian làm việc khác chỉ áp dụng ở đó.",
+      },
+      workspacesCreate: {
+        title: "Tạo Không gian làm việc",
+        description:
+          "Tạo Không gian làm việc mới. Người tạo trở thành thành viên.",
+      },
+      workspacesManage: {
+        title: "Quản lý cài đặt Không gian làm việc",
+        description:
+          "Thay đổi cài đặt và lời nhắc hệ thống của Không gian làm việc, đặt lại cơ sở dữ liệu vector hoặc xóa Không gian làm việc.",
+      },
+      workspacesMembers: {
+        title: "Quản lý thành viên Không gian làm việc",
+        description: "Chọn những người dùng thuộc về một Không gian làm việc.",
+      },
+      documentsAttach: {
+        title: "Đính kèm tệp vào trò chuyện",
+        description:
+          "Đính kèm tệp và hình ảnh vào trò chuyện. Chúng chỉ được đọc cho trò chuyện đó và không được thêm vào tài liệu của Không gian làm việc. Người dùng Mặc định có quyền này.",
+      },
+      documentsManage: {
+        title: "Quản lý tài liệu Không gian làm việc",
+        description:
+          "Tải lên và nhúng tài liệu vào cơ sở tri thức của Không gian làm việc, xóa tài liệu và sử dụng trình kết nối dữ liệu. Thư viện tài liệu được dùng chung, nên vai trò này thấy mọi tài liệu đã tải lên trên toàn hệ thống.",
+      },
+      usersManage: {
+        title: "Quản lý người dùng",
+        description:
+          "Tạo, chỉnh sửa, tạm ngưng và xóa người dùng. Họ chỉ có thể cấp các vai trò có quyền không vượt quá quyền của chính họ, và không bao giờ được tác động đến quản trị viên.",
+      },
+      invitesManage: {
+        title: "Quản lý lời mời",
+        description: "Tạo và vô hiệu hóa liên kết lời mời.",
+      },
+      chatsViewAll: {
+        title: "Xem mọi cuộc trò chuyện",
+        description: "Xem, xuất và xóa cuộc trò chuyện của mọi người dùng.",
+      },
+      customizationManage: {
+        title: "Tùy chỉnh hệ thống",
+        description:
+          "Thay đổi tên, logo, liên kết chân trang và các cài đặt giao diện khác của hệ thống.",
+      },
+      browserExtensionManage: {
+        title: "Sử dụng tiện ích trình duyệt",
+        description: "Tạo và sử dụng khóa API của tiện ích trình duyệt.",
+      },
+      localModelsManage: {
+        title: "Quản lý mô hình tích hợp sẵn",
+        description:
+          "Tải xuống và xóa mô hình cho công cụ LLM tích hợp sẵn, khi công cụ này được bật.",
+      },
+      aiProvidersManage: {
+        title: "Quản lý nhà cung cấp AI",
+        description:
+          "Thay đổi cài đặt LLM, cơ sở dữ liệu vector, embedder, tách văn bản, tạo ảnh, giọng nói và phiên âm, cùng bộ định tuyến mô hình.",
+        warning:
+          "Quyền này quyết định mọi cuộc trò chuyện và tài liệu trên hệ thống được gửi đến đâu, và để lộ cài đặt nhà cung cấp.",
+      },
+      defaultSystemPromptManage: {
+        title: "Quản lý lời nhắc hệ thống mặc định",
+        description:
+          "Thay đổi lời nhắc hệ thống mà các Không gian làm việc mới bắt đầu sử dụng.",
+      },
+      promptVariablesManage: {
+        title: "Quản lý biến lời nhắc hệ thống",
+        description: "Tạo, chỉnh sửa và xóa biến lời nhắc hệ thống.",
+      },
+      agentSkillsManage: {
+        title: "Quản lý kỹ năng của Agent",
+        description:
+          "Bật, tắt và cấu hình kỹ năng của Agent cho toàn hệ thống, đồng thời quản lý luồng Agent, máy chủ MCP và kỹ năng đã nhập.",
+        warning:
+          "Máy chủ MCP và kỹ năng đã nhập chạy mã trên máy chủ, nên quyền này gần tương đương quyền quản trị viên.",
+      },
+      communityHubManage: {
+        title: "Sử dụng Community Hub",
+        description:
+          "Kết nối hệ thống với Community Hub và nhập hoặc xuất bản các mục.",
+        warning: "Kỹ năng Agent đã nhập chạy mã trên máy chủ.",
+      },
+      embedsManage: {
+        title: "Quản lý nhúng hội thoại",
+        description:
+          "Tạo, chỉnh sửa và xóa widget nhúng hội thoại cho mọi Không gian làm việc, đồng thời xem và xuất các cuộc trò chuyện của chúng.",
+      },
+      eventLogsManage: {
+        title: "Xem nhật ký sự kiện",
+        description: "Xem và xóa nhật ký sự kiện của hệ thống.",
+      },
+      apiKeysManage: {
+        title: "Quản lý API nhà phát triển",
+        description: "Tạo và xóa khóa API nhà phát triển.",
+        warning:
+          "Khóa API nhà phát triển có thể làm mọi thứ mà quản trị viên làm được, kể cả tạo quản trị viên.",
+      },
+      mobileManage: {
+        title: "Quản lý AnythingLLM Mobile",
+        description:
+          "Ghép nối và gỡ thiết bị AnythingLLM Mobile. Thiết bị đã ghép nối hoạt động như người dùng đã ghép nối nó.",
+      },
     },
   },
 };

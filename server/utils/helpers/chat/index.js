@@ -58,7 +58,7 @@ async function messageArrayCompressor(llm, messages = [], rawHistory = []) {
 
   const system = messages.shift();
   const user = messages.pop();
-  const userPromptSize = tokenManager.countFromString(user.content);
+  const userPromptSize = tokenManager.countFromContent(user.content);
 
   // User prompt is the main focus here - we we prioritize it and allow
   // it to highjack the entire conversation thread. We are going to
@@ -67,7 +67,7 @@ async function messageArrayCompressor(llm, messages = [], rawHistory = []) {
   if (userPromptSize > llm.limits.user) {
     return [
       {
-        role: "user",
+        ...user,
         content: cannonball({
           input: user.content,
           targetTokenSize: llm.promptWindowLimit() * 0.8,
@@ -130,9 +130,15 @@ async function messageArrayCompressor(llm, messages = [], rawHistory = []) {
   const compressedHistory = new Promise((resolve) => {
     const eligibleHistoryItems = [];
     var historyTokenCount = 0;
+    var pairIndex = 0;
 
-    for (const [i, history] of rawHistory.reverse().entries()) {
-      const [user, assistant] = convertToPromptHistory([history]);
+    for (const history of rawHistory.reverse()) {
+      const converted = convertToPromptHistory([history]);
+      // convertToPromptHistory skips records with a non-string prompt or text.
+      if (converted.length !== 2) continue;
+      const [user, assistant] = converted;
+      // Count only usable pairs so a skipped record can't take a "most recent 3" slot.
+      const i = pairIndex++;
       const [userTokens, assistantTokens] = [
         tokenManager.countFromString(user.content),
         tokenManager.countFromString(assistant.content),
@@ -188,7 +194,14 @@ async function messageArrayCompressor(llm, messages = [], rawHistory = []) {
     compressedHistory,
     compressedPrompt,
   ]);
-  return [cSystem, ...cHistory, cPrompt];
+  const formattedHistory = cHistory.some(
+    (message) => message.attachments?.length
+  )
+    ? llm
+        .constructPrompt({ chatHistory: cHistory })
+        .slice(-cHistory.length - 1, -1)
+    : cHistory;
+  return [cSystem, ...formattedHistory, cPrompt];
 }
 
 /**
@@ -236,6 +249,7 @@ async function messageStringCompressor(llm, promptArgs = {}, rawHistory = []) {
         targetTokenSize: llm.promptWindowLimit() * 0.8,
         tiktokenInstance: tokenManager,
       }),
+      attachments: promptArgs.attachments,
     });
   }
 
@@ -263,9 +277,15 @@ async function messageStringCompressor(llm, promptArgs = {}, rawHistory = []) {
   const compressedHistory = new Promise((resolve) => {
     const eligibleHistoryItems = [];
     var historyTokenCount = 0;
+    var pairIndex = 0;
 
-    for (const [i, history] of rawHistory.reverse().entries()) {
-      const [user, assistant] = convertToPromptHistory([history]);
+    for (const history of rawHistory.reverse()) {
+      const converted = convertToPromptHistory([history]);
+      // convertToPromptHistory skips records with a non-string prompt or text.
+      if (converted.length !== 2) continue;
+      const [user, assistant] = converted;
+      // Count only usable pairs so a skipped record can't take a "most recent 3" slot.
+      const i = pairIndex++;
       const [userTokens, assistantTokens] = [
         tokenManager.countFromString(user.content),
         tokenManager.countFromString(assistant.content),
@@ -327,6 +347,7 @@ async function messageStringCompressor(llm, promptArgs = {}, rawHistory = []) {
     contextTexts: promptArgs?.contextTexts || [],
     chatHistory: cHistory,
     userPrompt: cPrompt,
+    attachments: promptArgs.attachments,
   });
 }
 
@@ -340,6 +361,25 @@ function cannonball({
 }) {
   if (!input || !targetTokenSize) return input;
   const tokenManager = tiktokenInstance || new TokenManager();
+
+  // Messages with attachments carry an array of content parts. Truncate the
+  // text parts and keep every other part, such as images, as is.
+  if (Array.isArray(input)) {
+    return input.map((part) =>
+      typeof part?.text === "string"
+        ? {
+            ...part,
+            text: cannonball({
+              input: part.text,
+              targetTokenSize,
+              tiktokenInstance: tokenManager,
+              ellipsesStr,
+            }),
+          }
+        : part
+    );
+  }
+
   const truncText = ellipsesStr || "\n\n--prompt truncated for brevity--\n\n";
   const initialInputSize = tokenManager.countFromString(input);
   if (initialInputSize < targetTokenSize) return input;
@@ -422,7 +462,10 @@ function fillSourceWindow({
   log(
     `Need to backfill ${nDocs - searchResults.length} chunks to fill in the source window for RAG!`
   );
-  const seenChunks = new Set(searchResults.map((source) => source.id));
+  // Dedupe on the chunk text rather than `id`: several vector DB providers spread the
+  // document metadata into each source, so their `id` is the parent document's id
+  // (or missing) and would mark every other chunk of that document as already seen.
+  const seenChunks = new Set(searchResults.map((source) => source.text));
 
   // We need to reverse again because we need to iterate from bottom of array (most recent chats)
   // Looking at this function by itself you may think that this loop could be extreme for long history chats,
@@ -444,15 +487,15 @@ function fillSourceWindow({
       return (
         filterIdentifiers.includes(sourceIdentifier(source)) == false && // source cannot be in current pins
         source.hasOwnProperty("score") && // source cannot have come from a pinned document that was previously pinned
-        source.hasOwnProperty("text") && // source has a valid text property we can use
-        seenChunks.has(source.id) == false // is unique
+        source.hasOwnProperty("text") // source has a valid text property we can use
       );
     });
 
     for (const validSource of validSources) {
       if (sources.length >= nDocs) break;
+      if (seenChunks.has(validSource.text)) continue; // is unique
       sources.push(validSource);
-      seenChunks.add(validSource.id);
+      seenChunks.add(validSource.text);
     }
   }
 
