@@ -1,12 +1,12 @@
 # Security notes for this fork
 
-State on 2027-01-01, production packages of `server` and `collector`.
+State on 2027-01-01, production packages of `server`, `collector` and `frontend`.
 
 ## Pins to keep when merging AnythingLLM
 
 - `resolutions` in `server/package.json` and `collector/package.json` hold patched versions of nested packages. On a conflict keep the higher version, then run `yarn install`.
 - `sharp` must stay a single version. Two copies bring two libvips libraries, which clash in one process.
-- `officeparser` 4 and 5 have open advisories. Version 8 has a different API, see `collector/processSingleFile/convert/asOfficeMime.js`.
+- `officeparser` 4 and 5 have open advisories. Version 8 has a different API, see `collector/processSingleFile/convert/asOfficeMime.js`. It needs Node 24.22.1 or newer on the 24 line.
 
 ## Known advisories left open
 
