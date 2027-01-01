@@ -1,6 +1,6 @@
 const prisma = require("../utils/prisma");
 const { v4: uuidv4 } = require("uuid");
-const ip = require("ip");
+const os = require("os");
 
 /**
  * @typedef {Object} TemporaryMobileDeviceRequest
@@ -17,6 +17,17 @@ const ip = require("ip");
  * @type {Map<string, TemporaryMobileDeviceRequest>}
  */
 const TemporaryMobileDeviceRequests = new Map();
+
+/**
+ * First non-internal IPv4 address of this machine, or loopback if it has none.
+ * @returns {string}
+ */
+function lanAddress() {
+  const address = Object.values(os.networkInterfaces())
+    .flat()
+    .find(({ family, internal }) => family === "IPv4" && !internal);
+  return address?.address ?? "127.0.0.1";
+}
 
 const MobileDevice = {
   platform: "server",
@@ -100,7 +111,7 @@ const MobileDevice = {
     let baseUrl = "/api/mobile";
     if (process.env.NODE_ENV === "production") baseUrl = "/api/mobile";
     else
-      baseUrl = `http://${ip.address()}:${process.env.SERVER_PORT || 3001}/api/mobile`;
+      baseUrl = `http://${lanAddress()}:${process.env.SERVER_PORT || 3001}/api/mobile`;
 
     const tempToken = this.registerTempToken(user);
     baseUrl = `${baseUrl}?t=${tempToken}`;
